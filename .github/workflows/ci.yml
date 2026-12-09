@@ -3,25 +3,91 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # Same job name as before: the main branch ruleset requires `check`.
+    # arm64, like the Lambda function, so the container test builds the image natively.
+    runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # Node runs the CDK library behind the infrastructure tests (jsii) and the CDK CLI.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
       - name: Install dependencies
-        run: uv sync --locked
+        run: uv sync --locked --all-groups
       - name: Lint
         run: uv run ruff check .
       - name: Format check
         run: uv run ruff format --check .
       - name: Type check
         run: uv run pyright
-      - name: Unit and contract tests
+      - name: Unit, contract and infrastructure tests
         run: uv run pytest
+      - name: Container test
+        run: uv run pytest -m container
       # Evaluations: none (no model output in this project yet).
-      # cdk synth: added by the deployment feature (plan.md Complexity Tracking, WF exception).
+      - name: Install the CDK CLI
+        run: npm ci --prefix infra
+      - name: Synthesize the infrastructure (placeholder values, no AWS access)
+        working-directory: infra
+        run: >-
+          npx cdk synth --quiet
+          --context account=111111111111
+          --context region=us-east-1
+          --context domainName=example.com
+          --context hostedZoneId=Z0000000000000
+          --context alertEmail=alerts@example.com
+          --context version=0000000000000000000000000000000000000000
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    # arm64, so `cdk deploy` builds the arm64 image natively instead of through emulation.
+    runs-on: ubuntu-24.04-arm
+    environment: production
+    concurrency:
+      # One deployment at a time. A newer queued run replaces an older queued one, so the latest merge wins.
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install dependencies
+        run: uv sync --locked --group infra
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - name: Install the CDK CLI
+        run: npm ci --prefix infra
+      - name: Check Docker
+        run: docker version
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-duration-seconds: 3600
+          mask-aws-account-id: true
+      - name: Deploy, check, and roll back on failure
+        run: uv run --group infra scripts/deploy.py
+        env:
+          A11Y_AWS_ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+          A11Y_AWS_REGION: ${{ vars.AWS_REGION }}
+          A11Y_DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
+          A11Y_SUBDOMAIN: ${{ vars.SUBDOMAIN }}
+          A11Y_HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}
+          A11Y_ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          A11Y_SERVICE_ONLINE: ${{ vars.SERVICE_ONLINE }}

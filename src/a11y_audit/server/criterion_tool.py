@@ -25,6 +25,11 @@ DESCRIPTION = (
 SERVER_ERROR_MESSAGE = "The lookup failed because of a server error. Try again."
 QUERY_DESCRIPTION = "Success criterion number, name or W3C identifier. 1 to 200 characters after trimming spaces."
 
+
+class InvalidQueryError(ToolError):
+    """The query was rejected (empty or too long). The caller's mistake, so it is not counted as a server error."""
+
+
 LevelOut = Literal["A", "AA", "AAA"] | None
 StatusOut = Literal["current", "obsolete"]
 
@@ -123,7 +128,7 @@ def register_criterion_tool(app: FastMCP, index: CriterionIndex) -> None:
         try:
             result = index.lookup(query)
         except InputError as exc:
-            raise ToolError(str(exc)) from exc
+            raise InvalidQueryError(str(exc)) from exc
         except Exception as exc:
             logger.exception("get_criterion failed", extra={"fields": {"event": "tool_failure", "tool": TOOL_NAME}})
             raise ToolError(SERVER_ERROR_MESSAGE) from exc

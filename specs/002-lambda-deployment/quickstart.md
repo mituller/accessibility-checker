@@ -1,0 +1,80 @@
+# Quickstart: Deploy and Validate the Hosted Server
+
+**Feature**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md) | **Inputs and commands**: [contracts/deployment-config.md](contracts/deployment-config.md)
+
+This guide proves the feature works end to end. The owner-facing runbook (`docs/deploy.md`) is written during
+implementation and must meet WCAG 2.2 AA (CR-002).
+
+## Prerequisites
+
+- An AWS account. Its Route 53 hosted zone for your domain must be in that account, and you need administrator
+  access for setup.
+- The account's Lambda concurrency quota must be at least 20. Check with
+  `aws lambda get-account-settings --query AccountLimit.ConcurrentExecutions`. If it shows 10, request 1,000 in
+  Service Quotas ([research R3](research.md#r3-public-front-door-limits-and-timeouts)).
+- `uv`, Node.js 22 or later, Docker, and the AWS CLI v2, signed in with your own credentials.
+- Admin access to the GitHub repository's settings.
+
+## 1. Local checks (no AWS)
+
+```sh
+uv sync --locked --all-groups
+uv run ruff check . && uv run ruff format --check . && uv run pyright
+uv run pytest                      # unit, contract, infra assertions
+uv run pytest -m container         # builds the image and calls it with the public Host header
+npm ci --prefix infra
+npx --prefix infra cdk synth -c account=111111111111 -c region=us-east-1 \
+  -c domainName=example.com -c hostedZoneId=Z0000000000000 -c alertEmail=alerts@example.com
+```
+
+**Expected:** everything passes. `cdk synth` prints two stacks, `A11yAuditDeployAccess` and `A11yAuditService`.
+
+## 2. One-time setup (target: under 45 minutes in total, SC-005)
+
+1. Export the `A11Y_*` inputs from the contract for your account, region, domain, zone and email.
+2. Run `uv run --group infra scripts/deploy.py --setup`. It prints `DEPLOY_ROLE_ARN`.
+3. Activate the cost allocation tag. The runbook has the command. It may only succeed up to 24 hours after the
+   first deployment, and the budget works without it, just unfiltered until then.
+4. In GitHub, go to Settings, then Environments, and create `production`.
+   - Set the deployment branches to `main` only.
+   - Add the secrets `AWS_ACCOUNT_ID`, `HOSTED_ZONE_ID` and `ALERT_EMAIL`.
+   - Add the variables `AWS_REGION`, `DOMAIN_NAME`, `SERVICE_ONLINE=true` and `DEPLOY_ROLE_ARN`.
+5. Run `uv run --group infra scripts/deploy.py` for the first deployment.
+   **Expected:** the certificate is issued in a few minutes, the check passes, and the exit code is 0.
+6. Confirm the email from AWS Notifications to subscribe to alerts.
+
+## 3. Validation scenarios
+
+Below, `URL=https://mcp.<your domain>/mcp`.
+
+| # | Scenario | Command or action | Expected | Checks |
+|---|---|---|---|---|
+| 1 | Hosted server matches local | From another computer: `uv run scripts/remote_check.py --url $URL --full` | 10 of 10 scenarios identical | US1, SC-001 |
+| 2 | Cold start | Wait 1 hour or more, then time `remote_check.py --url $URL` | First answer ≤ 10 s; next ≤ 1 s | SC-002 |
+| 3 | Any MCP client | Add `$URL` to an MCP client (for example Claude Code: `claude mcp add --transport http a11y $URL`), then ask it to look up 1.4.3 | The tool is listed; the answer quotes the W3C text | US1 |
+| 4 | No plain HTTP | `curl -v http://mcp.<domain>/mcp` | Connection refused or failed; no MCP response | US1 #4 |
+| 5 | Limits | `uv run scripts/burst_check.py --url $URL` | Run it once right after 1 hour idle (cold). ≤ 12 succeeded, every other request got 429 (no 5xx), and the request after 60 s succeeded | US2, SC-003 |
+| 6 | Other paths | `curl -s https://mcp.<domain>/` | 404 `{"message":"Not Found"}` | Edge cases |
+| 7 | Concurrency cap | AWS console or `aws lambda get-function-concurrency` | Reserved concurrency 10 | FR-004 |
+| 8 | Budget | `aws budgets describe-budgets --account-id …` and `aws budgets describe-notifications-for-budget …` | One $5 monthly budget with three notifications ($1 actual, $5 forecast, $5 actual) to the alerts topic | FR-005, SC-004 |
+| 9 | Logs and metrics | CloudWatch Logs Insights on `/aws/lambda/a11y-audit`: `filter event="tool_call"`. Metrics: `A11yAudit` › `Latency`, `Errors` | A line for each call from scenario 1, with no query text; metrics visible; retention 30 days | US3 #5, FR-013 |
+| 10 | Error alert | Watch your inbox during scenario 12: the broken version answers the check with 5xx. Also check after scenario 5 | An email within 1 hour of scenario 12. None after scenario 5's 429s | FR-014, SC-009 |
+| 11 | Automatic deploy | Merge a PR that adds a line to the server's `INSTRUCTIONS` | Live within 15 minutes; `tools/list` instructions show the line; the GitHub deployment shows success | US3 #2, SC-008 |
+| 12 | Failed check rolls back | On a throwaway branch merged to `main`, break the data hash, merge, then revert | The deploy job fails; `$URL` keeps answering with the previous version; the alias shows the old version | US3 #3 and #6, FR-012 |
+| 13 | Fork PRs cannot deploy | Check the role's trust policy, and the infra test `I-14` | `sub` is limited to `environment:production` | Edge cases |
+| 14 | Offline and back | Set `SERVICE_ONLINE=false` and run Deploy by hand; time it; then set it back to `true` | All requests get 429 within 5 minutes; normal again after re-enabling | US2 #4, FR-011 |
+| 15 | Removal | `scripts/deploy.py --destroy` plus the runbook cleanup; then `aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=a11y-audit` | Empty list; the hosted zone's other records are unchanged | US3 #7, SC-006 |
+| 16 | Docs accessibility | Check `docs/deploy.md` and the README section: heading order, link text, code blocks, tables with headers; read them with VoiceOver | Meets WCAG 2.2 AA | CR-002, SC-007 |
+| 17 | Traffic alert | Run `burst_check.py --count 1100 --seconds 600` (about 1,100 requests over 10 minutes) | An email within the hour. Scenario 5 alone (30 requests) sends none | FR-014 |
+| 18 | Are rejected requests billed? | Use scenario 17's requests: note how many succeeded. The next day, open Cost Explorer, filter to API Gateway, group by usage type, and read the billed request count | Record whether the count is close to the successes (not billed) or the total (billed) in `docs/deploy.md`. If billed, plan the automatic shutdown follow-up | SC-010 |
+
+Scenarios 12 and 15 change live resources. Run 12 only during the feature's testing. Run 15 last (task T051),
+then run setup and a deploy again: the service comes back at the same address (FR-009).
+
+## 4. Demo script (about 3 minutes)
+
+1. On a computer that has never run the project, add `$URL` to an MCP client.
+2. Look up "1.4.3", then "contrast", then "4.1.1". Point out the exact W3C text, the multiple-match list and the
+   obsolete status.
+3. In CloudWatch, show the `tool_call` lines and the `Latency` metric for those calls.
+4. Run `burst_check.py` and show the 429 answers, then show the next request succeeding.

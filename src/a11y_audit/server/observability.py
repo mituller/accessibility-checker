@@ -2,7 +2,8 @@
 
 Each tool call writes one JSON line with request ID, tool name, outcome and latency. The line also carries a
 CloudWatch Embedded Metric Format block, so once deployed CloudWatch turns it into `Latency` and `Errors`
-metrics with no extra service. Tool arguments (the user's query) are never logged.
+metrics, per tool and for all tools together, with no extra service. Rejected input is logged with outcome
+`invalid_input` and is not counted as an error (research R8). Tool arguments (the user's query) are never logged.
 """
 
 import json
@@ -17,6 +18,8 @@ import fastmcp
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 from fastmcp.tools import ToolResult
 from mcp import types as mcp_types
+
+from a11y_audit.server.criterion_tool import InvalidQueryError
 
 logger = logging.getLogger("a11y_audit")
 
@@ -84,8 +87,12 @@ class ToolMetricsMiddleware(Middleware):
             result = await call_next(context)
             outcome = _outcome(result)
             return result
+        except InvalidQueryError:
+            outcome = "invalid_input"
+            raise
         except Exception as exc:
-            error = type(exc).__name__
+            # Name the underlying failure: FastMCP and the tools wrap internal exceptions in ToolError.
+            error = type(exc.__cause__ or exc).__name__
             raise
         finally:
             latency_ms = round((time.perf_counter() - start) * 1000, 3)
@@ -105,7 +112,7 @@ class ToolMetricsMiddleware(Middleware):
                     "CloudWatchMetrics": [
                         {
                             "Namespace": METRICS_NAMESPACE,
-                            "Dimensions": [["tool"]],
+                            "Dimensions": [["tool"], []],
                             "Metrics": [
                                 {"Name": "Latency", "Unit": "Milliseconds"},
                                 {"Name": "Errors", "Unit": "Count"},

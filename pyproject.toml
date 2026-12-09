@@ -25,24 +25,33 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+infra = [
+    "aws-cdk-lib>=2,<3",
+    "boto3>=1.35",
+    "constructs>=10,<11",
+]
 
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-src = ["src", "tests"]
+src = ["src", "tests", "infra", "scripts"]
 extend-exclude = [".specify"]  # Spec Kit's own scripts are managed by Spec Kit
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "TID"]
 
 [tool.pyright]
-include = ["src", "tests", "scripts"]
-strict = ["src"]
+include = ["src", "tests", "scripts", "infra"]
+strict = ["src", "infra", "scripts"]
+exclude = ["infra/cdk.out", "infra/node_modules", "**/__pycache__"]
+extraPaths = ["src", "tests", "infra", "scripts"]
 pythonVersion = "3.12"
 venvPath = "."
 venv = ".venv"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests"]
-addopts = "-ra"
+pythonpath = ["tests", "infra", "scripts"]
+# Container tests need Docker and build the image; run them with `pytest -m container` (CI does).
+addopts = '-ra -m "not container"'
+markers = ["container: builds and runs the server's container image (needs Docker)"]

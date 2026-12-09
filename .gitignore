@@ -19,3 +19,8 @@ Thumbs.db
 *.swp
 .idea/
 .env*
+
+# AWS CDK (feature 002)
+infra/cdk.out/
+infra/node_modules/
+cdk.context.json

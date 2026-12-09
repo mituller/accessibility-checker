@@ -35,7 +35,7 @@ The server is public, with no sign-in, and is protected by these limits:
 | Setting | Value | Reason |
 |---|---|---|
 | API Gateway throttling (default route, whole API) | Rate 1 request per second, burst 10 | Far above real use; a burst of 10 lets a full MCP session through |
-| Lambda reserved concurrency | 2 | Lookups take milliseconds, so one instance almost always suffices; two covers overlap. Replaces the example value of 5 in ADR-0001 |
+| Lambda reserved concurrency | 10 (amended 2026-12-09; was 2) | Matches the burst, so every request API Gateway lets through can run. See the amendment below. Replaces the example value of 5 in ADR-0001 |
 | AWS Budgets monthly alarm | $5, email alert | Early warning of unusual use (constitution Principle VII) |
 | AWS WAF | Not used | Not worth its fixed cost at this traffic |
 
@@ -61,3 +61,21 @@ Requests over the API Gateway limit get HTTP 429 before Lambda runs.
   Its cost at these limits must be recalculated, and it may need its own lower limit or sign-in.
 - A tool returns anything that isn't public, or stores data.
 - Real traffic approaches the limits, or the budget alarm fires.
+
+## Amendment (2026-12-09, feature 002 cost review)
+
+**Concurrency raised from 2 to 10.** API Gateway lets up to 10 requests through at once (the burst). With only 2
+copies allowed, the other 8 would be refused by Lambda during a cold start. API Gateway reports that to the caller
+as a 5xx error, not 429, and the server-error alarm would count it as a failure. Matching concurrency to the burst
+means only API Gateway turns requests away, always with 429. Cost is still capped by the 1 request/s average: the
+worst case is the same 2.6 million calls a month, because more copies only run at the same time, not more often.
+
+The other limits are unchanged. The warnings are added before the $5 alarm:
+
+- **Budget emails:** at $1 actual and $5 forecast spend.
+- **Traffic alarm:** emails when the address receives more than 1,000 requests in an hour.
+- **No access log:** API Gateway's per-request access log is not used, so a flood can't multiply log costs.
+
+**Open question:** whether API Gateway bills HTTP API requests it rejects with 429 isn't documented. It is
+measured during testing (feature 002, SC-010). If such requests are billed, add an automatic shutdown that removes
+the custom domain mapping when the traffic alarm fires.

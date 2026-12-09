@@ -276,3 +276,6 @@ The `wcag.json` loader takes an optional path so tests can point it at a tampere
 | Principle | Exception | Why Needed | Simpler Alternative Rejected Because | ADR |
 |-----------|-----------|------------|--------------------------------------|-----|
 | WF (Development Workflow) | CI runs lint → type check → tests, without the final `cdk synth` step | This feature creates no AWS infrastructure, so there is no CDK app to synthesize ([research R10](research.md#r10-scope-of-this-features-delivery)) | Adding an empty CDK app only to satisfy the step adds a dependency and code with no purpose. The deployment feature adds `infra/` and the `cdk synth` step | N/A: temporary, ends with the deployment feature |
+
+**Closed by feature 002:** [the Lambda deployment feature](../002-lambda-deployment/plan.md) adds `infra/` and the
+`cdk synth` step to the CI `check` job, so this exception no longer applies.
