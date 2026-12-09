@@ -1,7 +1,10 @@
 <!--
 Sync Impact Report
-- Version change: (none) → 1.0.0
-- Initial ratification. All principles new.
+- Version change: 1.0.0 → 1.1.0 (2026-12-09)
+  - Technology Constraints: MCP framework changed from FastMCP 3.x (<4.0) to FastMCP 4.x (<5.0), per ADR-0003.
+    MINOR: a constraint materially changed; no principle added, removed or redefined.
+  - Templates updated to match: plan-template.md, tasks-template.md (overrides). spec-template.md unaffected.
+- Previous: (none) → 1.0.0. Initial ratification. All principles new.
 - Templates updated (as project overrides in .specify/templates/overrides/, 2026-12-09):
   ✅ plan-template.md (Technical Context prefilled, per-principle Constitution Check table, ADR list,
      domain/server structure)
@@ -89,7 +92,7 @@ An MCP server that helps people and AI agents find, understand and fix accessibi
 ## Technology Constraints
 
 - **Language:** Python 3.12 or later, managed with `uv`.
-- **MCP framework:** FastMCP 3.x, pinned below 4.0. Moving to 4.x requires an ADR and a passing contract-test suite.
+- **MCP framework:** FastMCP 4.x, pinned below 5.0 (ADR-0003). Moving to 5.x requires an ADR and a passing contract-test suite.
 - **Transport:** Streamable HTTP for the hosted server; stdio supported for local use.
 - **Auditing engine:** axe-core run in headless Chromium through Playwright.
 - **Standards data:** W3C WCAG 2.2 JSON, bundled with the build and refreshed on a schedule. Never fetched at request time.
@@ -110,4 +113,4 @@ An MCP server that helps people and AI agents find, understand and fix accessibi
 - Versioning follows semantic versioning: MAJOR for removing or redefining a principle, MINOR for adding a principle or section, PATCH for clarifications.
 - `/speckit.analyze` findings that conflict with this constitution MUST be resolved before implementation.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.1.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09

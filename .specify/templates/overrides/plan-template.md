@@ -22,7 +22,7 @@
 
 **Language/Version**: Python 3.12+, managed with `uv` (dependencies pinned in `uv.lock`)
 
-**Primary Dependencies**: FastMCP 3.x (`<4.0`) [plus feature-specific, e.g., Playwright + axe-core, or NEEDS CLARIFICATION]
+**Primary Dependencies**: FastMCP 4.x (`<5.0`) [plus feature-specific, e.g., Playwright + axe-core, or NEEDS CLARIFICATION]
 
 **MCP Transport**: Streamable HTTP (hosted) and stdio (local)
 
@@ -68,7 +68,7 @@
 | VI | Secure and Least Privilege: read-only tools; URL fetches block private/loopback/link-local/metadata addresses, re-check after redirects, enforce timeouts and size limits; least-privilege IAM (wildcards need an ADR); secrets in a managed store; audited content not stored | [...] | [ ] |
 | VII | Cost-Aware and Observable: monthly budget alarm; scales to (near) zero when idle; JSON logs with request ID and tool name and no secrets or page content; latency and error metrics per tool | [...] | [ ] |
 | VIII | Simplicity and Portability: simplest design that meets the spec; framework code in a thin server layer; domain logic is plain Python with no MCP imports; lockfile-pinned dependencies | [...] | [ ] |
-| TC | Technology Constraints: Python 3.12+/uv, FastMCP 3.x `<4.0`, axe-core via Playwright, bundled WCAG data, AWS CDK (Python) | [...] | [ ] |
+| TC | Technology Constraints: Python 3.12+/uv, FastMCP 4.x `<5.0`, axe-core via Playwright, bundled WCAG data, AWS CDK (Python) | [...] | [ ] |
 | WF | Development Workflow: branch name matches spec dir; CI order lint → type check → unit/contract tests → evals → `cdk synth`; done = acceptance criteria pass + docs meet Principle I + demo works end to end | [...] | [ ] |
 
 **ADRs required by this plan**: [List new or updated ADRs in `docs/adr/`, or "None"]
