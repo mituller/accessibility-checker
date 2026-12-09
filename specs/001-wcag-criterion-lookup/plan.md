@@ -226,6 +226,7 @@ The `wcag.json` loader takes an optional path so tests can point it at a tampere
 | O-04 | No query text | The query string never appears in any log line, for found, not found and error calls | Principle VII |
 | O-05 | Unique request IDs | Two calls get different `request_id` values | Principle VII |
 | O-06 | Startup log | One JSON line with WCAG version and data hash | quickstart |
+| O-07 | FastMCP's own logs | Records from the `fastmcp` loggers also come out as JSON (added during implementation: FastMCP installs its own non-JSON handlers) | Principle VII |
 
 ### `tests/unit/test_startup.py`: server start
 

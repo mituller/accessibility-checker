@@ -1,0 +1,66 @@
+"""Server entry point: builds the FastMCP app and runs it over stdio or Streamable HTTP."""
+
+import argparse
+import sys
+import time
+from pathlib import Path
+
+from fastmcp import FastMCP
+
+from a11y_audit.domain.lookup import CriterionIndex
+from a11y_audit.domain.models import DataIntegrityError
+from a11y_audit.domain.wcag_data import load_wcag
+from a11y_audit.server.criterion_tool import register_criterion_tool
+from a11y_audit.server.observability import ToolMetricsMiddleware, configure_logging, log_event
+
+SERVER_NAME = "a11y-audit"
+INSTRUCTIONS = (
+    "Helps find, understand and fix accessibility issues against the Web Content Accessibility Guidelines "
+    "(WCAG). Results quote W3C text unchanged and link to the W3C source."
+)
+
+
+def create_app(data_path: Path | None = None) -> FastMCP:
+    """Load and verify the WCAG data, then build the server. Raises DataIntegrityError on bad data."""
+    start = time.perf_counter()
+    source, criteria = load_wcag(data_path)
+    load_ms = round((time.perf_counter() - start) * 1000, 3)
+    log_event(
+        "startup",
+        "WCAG data loaded",
+        wcag_version=source.wcag_version,
+        data_sha256=source.sha256,
+        criteria=len(criteria),
+        load_ms=load_ms,
+    )
+    app = FastMCP(SERVER_NAME, instructions=INSTRUCTIONS)
+    app.add_middleware(ToolMetricsMiddleware())
+    register_criterion_tool(app, CriterionIndex(source, criteria))
+    return app
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog=SERVER_NAME, description="Run the a11y-audit MCP server.")
+    parser.add_argument("--transport", choices=("stdio", "http"), default="stdio", help="default: stdio")
+    parser.add_argument("--host", default="127.0.0.1", help="HTTP host (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8000, help="HTTP port (default: 8000)")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None, data_path: Path | None = None) -> None:
+    """Command-line entry point. `data_path` is for tests only; it is not a command-line option."""
+    args = parse_args(argv)
+    configure_logging()
+    try:
+        app = create_app(data_path)
+    except DataIntegrityError as exc:
+        print(f"{SERVER_NAME}: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
+    if args.transport == "stdio":
+        app.run(transport="stdio", show_banner=False)
+    else:
+        app.run(transport="http", host=args.host, port=args.port, path="/mcp", show_banner=False)
+
+
+if __name__ == "__main__":
+    main()

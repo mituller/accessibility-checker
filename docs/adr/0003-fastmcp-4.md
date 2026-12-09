@@ -34,3 +34,7 @@ Technology Constraints to match. Moving to 5.x will need its own ADR and a passi
 - **Bad:** some older community examples use 3.x or SDK v1 field names and need adjusting.
 - **Condition:** the contract tests from feature 001 (`get_criterion`) are the suite the constitution asks for. They must
   pass on 4.x before feature 001 is done.
+
+## Verification
+
+- 2026-12-09: the contract tests for `get_criterion` (feature 001) pass on FastMCP 4.2.8, the version locked in `uv.lock`. This meets the condition above.

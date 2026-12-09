@@ -1,19 +1,3 @@
-<!--
-Sync Impact Report
-- Version change: 1.0.0 → 1.1.0 (2026-12-09)
-  - Technology Constraints: MCP framework changed from FastMCP 3.x (<4.0) to FastMCP 4.x (<5.0), per ADR-0003.
-    MINOR: a constraint materially changed; no principle added, removed or redefined.
-  - Templates updated to match: plan-template.md, tasks-template.md (overrides). spec-template.md unaffected.
-- Previous: (none) → 1.0.0. Initial ratification. All principles new.
-- Templates updated (as project overrides in .specify/templates/overrides/, 2026-12-09):
-  ✅ plan-template.md (Technical Context prefilled, per-principle Constitution Check table, ADR list,
-     domain/server structure)
-  ✅ spec-template.md (Scope Check, Constitution-Derived Requirements CR-001..CR-010, WCAG Target)
-  ✅ tasks-template.md (tests REQUIRED, eval/ADR/SSRF/observability/budget tasks, CI order, DoD)
-  ✅ .claude/skills/speckit-tasks/SKILL.md (tests REQUIRED per Principle V; was OPTIONAL)
-- Deferred: hosting target (ADR-0001), public vs. authenticated access (ADR-0002)
--->
-
 # A11y Audit MCP Server Constitution
 
 An MCP server that helps people and AI agents find, understand and fix accessibility issues against the Web Content Accessibility Guidelines (WCAG). This constitution governs every spec, plan, task and line of code in the repository.

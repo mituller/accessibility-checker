@@ -1,0 +1,6 @@
+# Principle VIII: domain logic must not depend on the MCP framework.
+extend = "../../../pyproject.toml"
+
+[lint.flake8-tidy-imports.banned-api]
+"fastmcp".msg = "domain/ must not import the MCP framework (constitution Principle VIII)."
+"mcp".msg = "domain/ must not import the MCP framework (constitution Principle VIII)."
