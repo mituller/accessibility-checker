@@ -1,0 +1,21 @@
+.DS_Store
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Editors and local files
+Thumbs.db
+*.tmp
+*.swp
+.idea/
+.env*

@@ -53,7 +53,7 @@ description: "Task list template for feature implementation"
 **Purpose**: Project initialization and basic structure
 
 - [ ] T001 Create project structure per implementation plan (domain/ and server/ split)
-- [ ] T002 Initialize Python 3.12+ project with `uv`, FastMCP 3.x pinned `<4.0`, and commit `uv.lock`
+- [ ] T002 Initialize Python 3.12+ project with `uv`, FastMCP 4.x pinned `<5.0`, and commit `uv.lock`
 - [ ] T003 [P] Configure `ruff` (lint and format) and the type checker in pyproject.toml
 - [ ] T004 [P] Configure CI to run in order: lint → type check → unit and contract tests → evals (if model output) → `cdk synth`
 
