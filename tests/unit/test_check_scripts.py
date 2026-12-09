@@ -69,7 +69,7 @@ def scripted_transport(burst: list[int], later: int) -> httpx2.MockTransport:
 
 def run_burst(burst: list[int], later: int = 200) -> int:
     transport = scripted_transport(burst, later)
-    return burst_check.main(["--url", "https://mcp.example.com/mcp", "--seconds", "0", "--pause", "0"], transport)
+    return burst_check.main(["--url", "https://a11y.example.com/mcp", "--seconds", "0", "--pause", "0"], transport)
 
 
 def test_b01_limit_enforced(capsys: pytest.CaptureFixture[str]) -> None:

@@ -8,7 +8,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-DEFAULT_SUBDOMAIN = "mcp"
+DEFAULT_SUBDOMAIN = "a11y"
 
 
 class ConfigError(ValueError):
@@ -38,7 +38,7 @@ _INPUTS: tuple[_Input, ...] = (
         "subdomain",
         "A11Y_SUBDOMAIN",
         r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?",
-        "one lower-case DNS label, such as mcp",
+        "one lower-case DNS label, such as a11y",
         required=False,
     ),
     _Input("hostedZoneId", "A11Y_HOSTED_ZONE_ID", r"Z[A-Z0-9]{1,31}", "a Route 53 hosted zone ID starting with Z"),

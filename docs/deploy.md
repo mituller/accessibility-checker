@@ -1,7 +1,7 @@
 # Deploying the hosted server
 
 This runbook covers running the a11y-audit MCP server on AWS Lambda behind a custom address,
-`https://mcp.<domain>/mcp`. It is for the owner of the deployment, or anyone running their own copy. The
+`https://a11y.<domain>/mcp`. It is for the owner of the deployment, or anyone running their own copy. The
 design is in [the feature 002 plan](../specs/002-lambda-deployment/plan.md). The decisions behind it are in
 [ADR-0002, public access with throttling](adr/0002-public-access-with-throttling.md),
 [ADR-0004, the Lambda Web Adapter](adr/0004-lambda-web-adapter.md) and
@@ -46,7 +46,7 @@ names.
 | `A11Y_AWS_ACCOUNT` | 12 digits | Yes |
 | `A11Y_AWS_REGION` | `us-east-1` | Yes |
 | `A11Y_DOMAIN_NAME` | `example.com` | Yes |
-| `A11Y_SUBDOMAIN` | `mcp` (the default) | No |
+| `A11Y_SUBDOMAIN` | `a11y` (the default) | No |
 | `A11Y_HOSTED_ZONE_ID` | `Z` followed by letters and digits | Yes |
 | `A11Y_ALERT_EMAIL` | your address for alerts | Yes |
 | `A11Y_SERVICE_ONLINE` | `true` (the default) or `false` | No |
@@ -147,7 +147,7 @@ It runs the same steps as the automatic deploy. With uncommitted changes, the ve
 To check the live server at any time:
 
 ```sh
-uv run scripts/remote_check.py --url https://mcp.<domain>/mcp --full
+uv run scripts/remote_check.py --url https://a11y.<domain>/mcp --full
 ```
 
 ## 4. Rollback
@@ -189,7 +189,7 @@ new subscription from the email AWS sends. The old address stops getting alerts.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| 421 "Misdirected Request" | The request's Host header isn't the public address. The server only answers for `mcp.<domain>` | Use the custom address. The `execute-api` address is turned off on purpose |
+| 421 "Misdirected Request" | The request's Host header isn't the public address. The server only answers for `a11y.<domain>` | Use the custom address. The `execute-api` address is turned off on purpose |
 | 429 "Too Many Requests" | The shared limit (1 request a second, bursts of 10) was reached, or the service is offline | Wait a few seconds and retry. Check `SERVICE_ONLINE` |
 | The first request after a quiet period takes a few seconds | Cold start: Lambda is starting a new copy of the server | Nothing. `remote_check.py` retries for this reason |
 | The deploy waits a long time at the certificate | DNS validation is pending | Check that the hosted zone ID matches the domain, and that the domain's name servers are the zone's |

@@ -9,7 +9,7 @@ import pytest
 from a11y_audit.server.app import ALLOWED_HOSTS_ENV, http_options
 from http_server import ACCEPT, call_tool_request, initialize_request, post, running_server
 
-PUBLIC_HOST = "mcp.example.test"
+PUBLIC_HOST = "a11y.example.test"
 
 
 @pytest.fixture(scope="module")

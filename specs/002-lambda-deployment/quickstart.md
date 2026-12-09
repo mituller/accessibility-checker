@@ -45,16 +45,16 @@ npx --prefix infra cdk synth -c account=111111111111 -c region=us-east-1 \
 
 ## 3. Validation scenarios
 
-Below, `URL=https://mcp.<your domain>/mcp`.
+Below, `URL=https://a11y.<your domain>/mcp`.
 
 | # | Scenario | Command or action | Expected | Checks |
 |---|---|---|---|---|
 | 1 | Hosted server matches local | From another computer: `uv run scripts/remote_check.py --url $URL --full` | 10 of 10 scenarios identical | US1, SC-001 |
 | 2 | Cold start | Wait 1 hour or more, then time `remote_check.py --url $URL` | First answer ≤ 10 s; next ≤ 1 s | SC-002 |
 | 3 | Any MCP client | Add `$URL` to an MCP client (for example Claude Code: `claude mcp add --transport http a11y $URL`), then ask it to look up 1.4.3 | The tool is listed; the answer quotes the W3C text | US1 |
-| 4 | No plain HTTP | `curl -v http://mcp.<domain>/mcp` | Connection refused or failed; no MCP response | US1 #4 |
+| 4 | No plain HTTP | `curl -v http://a11y.<domain>/mcp` | Connection refused or failed; no MCP response | US1 #4 |
 | 5 | Limits | `uv run scripts/burst_check.py --url $URL` | Run it once right after 1 hour idle (cold). ≤ 12 succeeded, every other request got 429 (no 5xx), and the request after 60 s succeeded | US2, SC-003 |
-| 6 | Other paths | `curl -s https://mcp.<domain>/` | 404 `{"message":"Not Found"}` | Edge cases |
+| 6 | Other paths | `curl -s https://a11y.<domain>/` | 404 `{"message":"Not Found"}` | Edge cases |
 | 7 | Concurrency cap | AWS console or `aws lambda get-function-concurrency` | Reserved concurrency 10 | FR-004 |
 | 8 | Budget | `aws budgets describe-budgets --account-id …` and `aws budgets describe-notifications-for-budget …` | One $5 monthly budget with three notifications ($1 actual, $5 forecast, $5 actual) to the alerts topic | FR-005, SC-004 |
 | 9 | Logs and metrics | CloudWatch Logs Insights on `/aws/lambda/a11y-audit`: `filter event="tool_call"`. Metrics: `A11yAudit` › `Latency`, `Errors` | A line for each call from scenario 1, with no query text; metrics visible; retention 30 days | US3 #5, FR-013 |

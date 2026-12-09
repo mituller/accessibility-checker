@@ -38,11 +38,11 @@ claude mcp add a11y-audit -- uv run --directory "$(pwd)" a11y-audit
 
 ## Use the hosted server
 
-The server also runs on AWS Lambda at an address of the form `https://mcp.<domain>/mcp`, over Streamable HTTP.
+The server also runs on AWS Lambda at an address of the form `https://a11y.<domain>/mcp`, over Streamable HTTP.
 It needs no sign-in and no installation. To add it to Claude Code:
 
 ```bash
-claude mcp add --transport http a11y-audit https://mcp.<domain>/mcp
+claude mcp add --transport http a11y-audit https://a11y.<domain>/mcp
 ```
 
 All callers share one limit: 1 request a second, with bursts of up to 10. If several people use it at once,

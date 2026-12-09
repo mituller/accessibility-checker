@@ -16,7 +16,7 @@ pytestmark = pytest.mark.container
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 IMAGE = "a11y-audit:container-test"
-PUBLIC_HOST = "mcp.example.test"
+PUBLIC_HOST = "a11y.example.test"
 
 
 def docker(*args: str, check: bool = True, timeout: float = 900) -> subprocess.CompletedProcess[str]:

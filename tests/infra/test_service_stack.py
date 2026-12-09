@@ -5,7 +5,7 @@ from typing import Any
 
 from aws_cdk.assertions import Match, Template
 
-HOST = "mcp.example.com"
+HOST = "a11y.example.com"
 ZONE_ID = "Z0000000000000"
 EMAIL = "alerts@example.com"
 VERSION = "0" * 40

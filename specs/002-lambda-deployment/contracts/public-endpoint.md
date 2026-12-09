@@ -4,7 +4,7 @@
 
 ## Address
 
-`https://<subdomain>.<domain>/mcp`. The domain is supplied at deployment, and `<subdomain>` defaults to `mcp`.
+`https://<subdomain>.<domain>/mcp`. The domain is supplied at deployment, and `<subdomain>` defaults to `a11y`.
 This is the only public endpoint.
 
 ## Transport

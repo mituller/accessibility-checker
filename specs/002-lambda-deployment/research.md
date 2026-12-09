@@ -87,10 +87,10 @@ assumption covers this: those values were for the future audit tool, and it will
 ## R4. Custom address and certificate (Route 53, Clarification Q1)
 
 **Decision**:
-- **Certificate:** an ACM certificate for `mcp.<domain>`, in the same region as the API (regional endpoint),
+- **Certificate:** an ACM certificate for `a11y.<domain>`, in the same region as the API (regional endpoint),
   validated by DNS. CDK's `CertificateValidation.from_dns(zone)` creates the validation record itself.
 - **Domain:** an API Gateway custom domain name with an API mapping to the `$default` stage.
-- **DNS:** a Route 53 `A` alias record (and `AAAA` record) for `mcp.<domain>`, pointing at the custom domain.
+- **DNS:** a Route 53 `A` alias record (and `AAAA` record) for `a11y.<domain>`, pointing at the custom domain.
 - **Hosted zone:** referenced with `HostedZone.from_hosted_zone_attributes(zone_id, zone_name)`, not
   `from_lookup`.
 
@@ -102,7 +102,7 @@ validation record stays in place.
   repository (spec Assumptions).
 - Passing the zone ID and name at deployment time keeps them out of the repo, and lets `cdk synth` run in CI
   without AWS credentials.
-- The stack only creates records named `mcp.<domain>` and the certificate's validation record. It never imports
+- The stack only creates records named `a11y.<domain>` and the certificate's validation record. It never imports
   or changes other records in the zone (spec Assumptions).
 
 **Alternatives considered**:
@@ -286,7 +286,7 @@ Decisions:
 
 ## R9. Post-deployment check and remote comparisons (FR-012, SC-001, SC-003)
 
-**Decision**: `scripts/remote_check.py --url https://mcp.<domain>/mcp` connects with FastMCP's
+**Decision**: `scripts/remote_check.py --url https://a11y.<domain>/mcp` connects with FastMCP's
 `Client(StreamableHttpTransport(url))` and calls `get_criterion("1.4.3")`. It passes only if the outcome is
 `found` and the number is `1.4.3`.
 
@@ -322,8 +322,8 @@ as it does locally (CR-003).
 
 **Container test**: `tests/integration/test_container.py` (marker `container`, run in CI) does the following:
 1. Builds the image.
-2. Runs it with `--read-only --tmpfs /tmp` and `A11Y_ALLOWED_HOSTS=mcp.example.test`.
-3. Connects with `Host: mcp.example.test` and calls `get_criterion("1.4.3")`.
+2. Runs it with `--read-only --tmpfs /tmp` and `A11Y_ALLOWED_HOSTS=a11y.example.test`.
+3. Connects with `Host: a11y.example.test` and calls `get_criterion("1.4.3")`.
 4. Checks that a request with another `Host` gets 421.
 
 **CI runner**: To test the arm64 image natively, the CI `check` job moves to `ubuntu-24.04-arm`. The job keeps

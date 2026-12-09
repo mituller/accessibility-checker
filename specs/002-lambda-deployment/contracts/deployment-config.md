@@ -11,7 +11,7 @@ None of these values are committed to the repository.
 | `account` | `A11Y_AWS_ACCOUNT` | `AWS_ACCOUNT_ID` | secret (masked in public logs) |
 | `region` | `A11Y_AWS_REGION` | `AWS_REGION` | variable |
 | `domain_name` | `A11Y_DOMAIN_NAME` | `DOMAIN_NAME` | variable |
-| `subdomain` | `A11Y_SUBDOMAIN` (optional, default `mcp`) | `SUBDOMAIN` (optional) | variable |
+| `subdomain` | `A11Y_SUBDOMAIN` (optional, default `a11y`) | `SUBDOMAIN` (optional) | variable |
 | `hosted_zone_id` | `A11Y_HOSTED_ZONE_ID` | `HOSTED_ZONE_ID` | secret |
 | `alert_email` | `A11Y_ALERT_EMAIL` | `ALERT_EMAIL` | secret |
 | `service_online` | `A11Y_SERVICE_ONLINE` (optional, default `true`) | `SERVICE_ONLINE` | variable |

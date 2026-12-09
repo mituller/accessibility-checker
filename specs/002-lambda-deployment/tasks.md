@@ -64,9 +64,9 @@ contract tests keep running unchanged. New test IDs (A, O, G, I, P, Q, B, K) are
 
 ## Phase 3: User Story 1 - Use the hosted server from any MCP client (Priority: P1) 🎯 MVP
 
-**Goal**: The server runs on Lambda behind API Gateway at `https://mcp.<domain>/mcp`, giving the same answers as a local run
+**Goal**: The server runs on Lambda behind API Gateway at `https://a11y.<domain>/mcp`, giving the same answers as a local run
 
-**Independent Test**: From a computer that has never run the project, `scripts/remote_check.py --url https://mcp.<domain>/mcp --full` reports 10 of 10 identical (SC-001), and an MCP client lists exactly `get_criterion`
+**Independent Test**: From a computer that has never run the project, `scripts/remote_check.py --url https://a11y.<domain>/mcp --full` reports 10 of 10 identical (SC-001), and an MCP client lists exactly `get_criterion`
 
 > Don't share the address publicly until US2 (limits and budget) is deployed (spec US2 priority note).
 
@@ -247,7 +247,7 @@ contract tests keep running unchanged. New test IDs (A, O, G, I, P, Q, B, K) are
   - costs: the expected monthly cost, what each alert means, and the SC-010 result on whether rejected requests are billed.
 
   Write it with descriptive link text, ordered headings and tables with header rows (CR-002; research R11, R12).
-- [X] T047 [P] Add a "Use the hosted server" section to README.md: the address placeholder (`https://mcp.<domain>/mcp`), an example `claude mcp add` command, the shared limits and that a demo may briefly see "too many requests", and a link to docs/deploy.md (CR-001, CR-002)
+- [X] T047 [P] Add a "Use the hosted server" section to README.md: the address placeholder (`https://a11y.<domain>/mcp`), an example `claude mcp add` command, the shared limits and that a demo may briefly see "too many requests", and a link to docs/deploy.md (CR-001, CR-002)
 - [X] T048 [P] In specs/001-wcag-criterion-lookup/plan.md Complexity Tracking, note that the WF exception was closed by feature 002, and add a "Related" line to docs/adr/0001-hosting-on-lambda.md pointing to ADR-0002 (concurrency 10, as amended) and ADR-0004 (runtime adapter)
 - [X] T049 Review every IAM statement in the synthesized templates against ADR-0005 (I-15 enforces it), confirm that no log line or workflow output contains the email, account ID or query text, and confirm the repo has no domain, zone ID or account ID (`git grep`) (Principle VI)
 - [ ] T050 *(owner)* Check docs/deploy.md and the README section against WCAG 2.2 AA, including a VoiceOver read (quickstart scenario 16; CR-002, SC-007)

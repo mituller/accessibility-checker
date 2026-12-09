@@ -16,7 +16,7 @@ in the repository.
 | `account` | str | Exactly 12 digits |
 | `region` | str | AWS region code, matches `^[a-z]{2}(-[a-z]+)+-\d$` |
 | `domain_name` | str | The owner's zone name, lower case, no trailing dot, at least one dot, for example `example.com` |
-| `subdomain` | str | Default `mcp`; one DNS label (`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`) |
+| `subdomain` | str | Default `a11y`; one DNS label (`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`) |
 | `hosted_zone_id` | str | Route 53 zone ID, matches `^Z[A-Z0-9]{1,31}$` |
 | `alert_email` | str | Contains exactly one `@` with text on both sides; never logged or printed |
 | `service_online` | bool | Default `true`; accepts `true`/`false` (case-insensitive) only |

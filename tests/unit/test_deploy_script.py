@@ -20,7 +20,7 @@ ENV: dict[str, str] = {
     "A11Y_ALERT_EMAIL": EMAIL,
     "PATH": "/usr/bin",
 }
-URL = "https://mcp.example.com/mcp"
+URL = "https://a11y.example.com/mcp"
 Command = tuple[list[str], dict[str, str], Path]
 
 
@@ -114,7 +114,7 @@ def test_p02_success(world: World) -> None:
     assert command[4:8] == ["--require-approval", "never", "--toolkit-stack-name", "A11yAuditToolkit"]
     contexts = {command[i + 1] for i, part in enumerate(command) if part == "--context"}
     assert f"version={SHA}" in contexts
-    assert {"account=111111111111", "region=us-east-1", "domainName=example.com", "subdomain=mcp"} <= contexts
+    assert {"account=111111111111", "region=us-east-1", "domainName=example.com", "subdomain=a11y"} <= contexts
     assert {"hostedZoneId=Z0000000000000", "serviceOnline=true"} <= contexts
     assert not any(item.startswith("alertEmail=") for item in contexts)
     assert env["A11Y_ALERT_EMAIL"] == EMAIL  # through the environment, not the command line

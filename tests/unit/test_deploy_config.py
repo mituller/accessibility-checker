@@ -39,8 +39,8 @@ def test_g01_valid_input() -> None:
     assert config.hosted_zone_id == "Z0000000000000"
     assert config.alert_email == EMAIL
     assert config.version == SHA
-    assert config.public_host == "mcp.example.com"
-    assert config.public_url == "https://mcp.example.com/mcp"
+    assert config.public_host == "a11y.example.com"
+    assert config.public_url == "https://a11y.example.com/mcp"
 
 
 @pytest.mark.parametrize("key", sorted(VALID_CONTEXT))
@@ -100,7 +100,7 @@ def test_g05_service_online_default() -> None:
 
 
 def test_g06_subdomain_default_and_override() -> None:
-    assert build().subdomain == "mcp"
+    assert build().subdomain == "a11y"
     config = build(subdomain="a11y")
     assert config.public_host == "a11y.example.com"
 
@@ -115,7 +115,7 @@ def test_g07_context_wins_over_environment() -> None:
 def test_g07_environment_alone() -> None:
     environ = {ENV_NAMES[key]: value for key, value in VALID_CONTEXT.items()}
     config = DeployConfig.from_sources({}, environ)
-    assert config.public_url == "https://mcp.example.com/mcp"
+    assert config.public_url == "https://a11y.example.com/mcp"
 
 
 @pytest.mark.parametrize("value", [SHA, "a" * 40, "local-20261209T101500Z"])

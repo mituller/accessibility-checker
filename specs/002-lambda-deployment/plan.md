@@ -10,7 +10,7 @@
 
 ## Summary
 
-Run the existing server, unchanged in behavior, on AWS Lambda at `https://mcp.<owner's domain>/mcp`.
+Run the existing server, unchanged in behavior, on AWS Lambda at `https://a11y.<owner's domain>/mcp`.
 
 - **Container image:** the image bundles the AWS Lambda Web Adapter, so the normal HTTP entry point runs as-is
   ([ADR-0004](../../docs/adr/0004-lambda-web-adapter.md)).
@@ -202,7 +202,7 @@ Each test starts the HTTP app with uvicorn on a free local port in a background 
 |---|---|---|---|
 | A-01 | Stateless JSON mode | `initialize` then `tools/call get_criterion "1.4.3"` work as two independent POSTs without a session ID. The responses are `application/json` | R1, FR-001 |
 | A-02 | No standalone stream | `GET /mcp` → 405 | contract |
-| A-03 | Allowed hosts set | With `A11Y_ALLOWED_HOSTS=mcp.example.test`: a request with that `Host` → 200; `Host: evil.example` → 421 | R2, Principle VI |
+| A-03 | Allowed hosts set | With `A11Y_ALLOWED_HOSTS=a11y.example.test`: a request with that `Host` → 200; `Host: evil.example` → 421 | R2, Principle VI |
 | A-04 | Allowed hosts unset | Local behavior unchanged: a request with `Host: 127.0.0.1:<port>` → 200 | R2 |
 | A-05 | Oversized request | A 1 MB `tools/call` (a `query` of 1,000,000 characters) gets the feature 001 "too long" error, not a crash, and the next normal request succeeds | Edge cases |
 
@@ -218,12 +218,12 @@ Each test starts the HTTP app with uvicorn on a free local port in a background 
 
 | ID | Case | Expected | Checks |
 |---|---|---|---|
-| G-01 | Valid input | Fields parsed. `public_host = "mcp.example.com"`, `public_url = "https://mcp.example.com/mcp"` | data-model |
+| G-01 | Valid input | Fields parsed. `public_host = "a11y.example.com"`, `public_url = "https://a11y.example.com/mcp"` | data-model |
 | G-02 | Each required field missing | An error names the field and the expected form | contract |
 | G-03 | Each field malformed (account 11 digits, region `US-East`, domain with trailing dot, zone without `Z`, subdomain `a.b`, email without `@`) | An error names the field | data-model |
 | G-04 | Email never echoed | No error message or `repr` contains the email value | CR-007 |
 | G-05 | `service_online` | `true`/`FALSE` parsed. `yes` rejected. Default `true` | FR-011 |
-| G-06 | Subdomain default | `mcp` when not given | FR-009 |
+| G-06 | Subdomain default | `a11y` when not given | FR-009 |
 | G-07 | Context over environment | When both are set, CDK context wins | contract |
 | G-08 | Version | A 40-hex SHA is accepted. Anything else is rejected unless it matches `local-<timestamp>` | data-model |
 
@@ -231,13 +231,13 @@ Each test starts the HTTP app with uvicorn on a free local port in a background 
 
 | ID | Case | Expected | Checks |
 |---|---|---|---|
-| I-01 | Function | One Lambda function: image package type, `arm64`, 1024 MB, timeout 28, reserved concurrency 10 (equal to the burst limit I-04 checks), env `A11Y_ALLOWED_HOSTS = mcp.example.com`. No environment variable holds the email or account | FR-004, FR-010, R2, R3 |
+| I-01 | Function | One Lambda function: image package type, `arm64`, 1024 MB, timeout 28, reserved concurrency 10 (equal to the burst limit I-04 checks), env `A11Y_ALLOWED_HOSTS = a11y.example.com`. No environment variable holds the email or account | FR-004, FR-010, R2, R3 |
 | I-02 | Version and alias | One `AWS::Lambda::Version` whose description is the commit, and one alias `live` pointing at it | R5 |
 | I-03 | API route | One HTTP API with exactly one route, `ANY /mcp`, integrated with the alias ARN (not `$LATEST`), timeout 29000 ms | FR-001, FR-010 |
 | I-04 | Throttling | Stage `$default` with `ThrottlingRateLimit` 1 and `ThrottlingBurstLimit` 10 | FR-003, ADR-0002 |
 | I-05 | Single address | `DisableExecuteApiEndpoint` true | FR-009 |
-| I-06 | Custom domain | Domain name `mcp.example.com`, regional, TLS 1.2. Certificate for that name with DNS validation in zone `Z0000000000000`. API mapping to `$default` | FR-009 |
-| I-07 | Only our DNS records | The only `AWS::Route53::RecordSet` resources are `A` and `AAAA` for `mcp.example.com.` in the given zone. No `AWS::Route53::HostedZone` is created | FR-009, spec Assumptions |
+| I-06 | Custom domain | Domain name `a11y.example.com`, regional, TLS 1.2. Certificate for that name with DNS validation in zone `Z0000000000000`. API mapping to `$default` | FR-009 |
+| I-07 | Only our DNS records | The only `AWS::Route53::RecordSet` resources are `A` and `AAAA` for `a11y.example.com.` in the given zone. No `AWS::Route53::HostedZone` is created | FR-009, spec Assumptions |
 | I-08 | Logs | The function log group has retention 30 and DeletionPolicy Delete. The stage has no access log settings, and there is no API Gateway log group | FR-013, CR-008 |
 | I-09 | Budget | One monthly COST budget of 5 USD, filtered by `user:project$a11y-audit`, with exactly three notifications to the SNS topic: ACTUAL > 20%, FORECASTED > 100%, ACTUAL > 100% | FR-005, SC-004 |
 | I-10 | Alert topic | One SNS topic with one email subscription (`alerts@example.com`). The topic policy allows `budgets.amazonaws.com` and `cloudwatch.amazonaws.com` to publish. No KMS key | FR-005, FR-014, R8 |
@@ -255,7 +255,7 @@ Each test starts the HTTP app with uvicorn on a free local port in a background 
 | I-14 | GitHub trust | The role trusts the GitHub OIDC provider with `StringEquals` `aud = sts.amazonaws.com` and `sub = repo:mituller/accessibility-checker:environment:production`. No `StringLike` or wildcard in `sub` | FR-008, edge case (forks) |
 | I-15 | Wildcard guard | Across both stacks, every IAM statement whose action or resource contains `*` matches an entry in the ADR-0005 allowlist (kept as data in the test) | Principle VI, ADR-0005 |
 | I-16 | GitHub role permissions | Only `sts:AssumeRole` on the four `cdk-a11yaudit-*` roles; `lambda:GetAlias` and `lambda:UpdateAlias` on the `live` alias; `cloudformation:DescribeStacks` on the two stacks. Max session 1 hour | FR-008, R6 |
-| I-18 | No lookups, inputs only where needed | Synthesis makes no context lookups and writes no `cdk.context.json`. In the synthesized templates, each placeholder value appears only in these properties: `example.com` and `mcp.example.com` in the hosted zone name, certificate, custom domain, record names and the `A11Y_ALLOWED_HOSTS` variable; `Z0000000000000` in the hosted zone ID references; `alerts@example.com` only in the SNS subscription endpoint; `111111111111` only inside ARNs and the stack environment. Any other occurrence fails | spec Assumptions, CR-007 |
+| I-18 | No lookups, inputs only where needed | Synthesis makes no context lookups and writes no `cdk.context.json`. In the synthesized templates, each placeholder value appears only in these properties: `example.com` and `a11y.example.com` in the hosted zone name, certificate, custom domain, record names and the `A11Y_ALLOWED_HOSTS` variable; `Z0000000000000` in the hosted zone ID references; `alerts@example.com` only in the SNS subscription endpoint; `111111111111` only inside ARNs and the stack environment. Any other occurrence fails | spec Assumptions, CR-007 |
 | I-20 | Project bootstrap | Both stacks use a synthesizer with qualifier `a11yaudit` | R7 |
 
 ### `tests/unit/test_deploy_script.py`: `scripts/deploy.py` (fakes for the CDK runner, Lambda client and check)
@@ -288,7 +288,7 @@ Each test starts the HTTP app with uvicorn on a free local port in a background 
 | ID | Case | Expected | Checks |
 |---|---|---|---|
 | K-01 | Builds | `docker build` succeeds for `linux/arm64` | R10 |
-| K-02 | Serves under Lambda conditions | Run with `--read-only --tmpfs /tmp` and `A11Y_ALLOWED_HOSTS=mcp.example.test`; an MCP call with `Host: mcp.example.test` → found 1.4.3 | R2, R10, FR-001 |
+| K-02 | Serves under Lambda conditions | Run with `--read-only --tmpfs /tmp` and `A11Y_ALLOWED_HOSTS=a11y.example.test`; an MCP call with `Host: a11y.example.test` → found 1.4.3 | R2, R10, FR-001 |
 | K-03 | Rejects other hosts | `Host: other.example` → 421 | R2 |
 | K-04 | Contents | The image has `/opt/extensions/lambda-adapter`, and has no `.git`, `tests`, `specs`, `.venv` from the host, or `.env*` | R10, Principle VI |
 | K-05 | Non-root | The process user is not root | Principle VI |

@@ -3,7 +3,7 @@
 Sends `--count` MCP `initialize` requests spread evenly over `--seconds`, reports how many succeeded, how many were
 refused with 429 and how many got anything else, then waits and sends one more request.
 
-Usage: uv run scripts/burst_check.py --url https://mcp.<domain>/mcp [--count 30] [--seconds 2]
+Usage: uv run scripts/burst_check.py --url https://a11y.<domain>/mcp [--count 30] [--seconds 2]
 Exit status: 0 when at most 12 requests succeeded, every other answer was 429, and the later request succeeded.
 """
 
@@ -110,7 +110,7 @@ async def burst(
 
 def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="burst_check", description=__doc__.splitlines()[0] if __doc__ else None)
-    parser.add_argument("--url", required=True, help="MCP endpoint, for example https://mcp.example.com/mcp")
+    parser.add_argument("--url", required=True, help="MCP endpoint, for example https://a11y.example.com/mcp")
     parser.add_argument("--count", type=int, default=30, help="requests in the burst (default 30)")
     parser.add_argument("--seconds", type=float, default=2, help="spread the burst over this many seconds (default 2)")
     parser.add_argument("--pause", type=float, default=60, help="seconds to wait before the last request (default 60)")

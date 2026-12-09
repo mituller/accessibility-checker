@@ -3,7 +3,7 @@
 Default check: call `get_criterion("1.4.3")` and require outcome "found" for 1.4.3. Retries allow for a cold start.
 `--full`: run feature 001's quickstart scenarios 1-10 against the server and in-process, and compare them.
 
-Usage: uv run scripts/remote_check.py --url https://mcp.<domain>/mcp [--full]
+Usage: uv run scripts/remote_check.py --url https://a11y.<domain>/mcp [--full]
 Exit status: 0 when the check passes, 1 when it fails.
 """
 
@@ -113,7 +113,7 @@ async def compare_full(url: str, timeout: float = 15, local: FastMCP | None = No
 
 def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="remote_check", description=__doc__.splitlines()[0] if __doc__ else None)
-    parser.add_argument("--url", required=True, help="MCP endpoint, for example https://mcp.example.com/mcp")
+    parser.add_argument("--url", required=True, help="MCP endpoint, for example https://a11y.example.com/mcp")
     parser.add_argument("--retries", type=int, default=4, help="attempts before giving up (default 4)")
     parser.add_argument("--delay", type=float, default=5, help="seconds between attempts (default 5)")
     parser.add_argument("--timeout", type=float, default=15, help="seconds per attempt (default 15)")
