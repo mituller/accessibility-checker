@@ -18,7 +18,9 @@ role has `AdministratorAccess`. The same AWS account also hosts the owner's webs
 1. **No stored keys.**
    - GitHub Actions gets one-hour AWS credentials through OpenID Connect.
    - The role's trust policy requires audience `sts.amazonaws.com` and subject
-     `repo:<owner>/<repo>:environment:production`.
+     `repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:production`.
+   - That is GitHub's immutable subject format, which this repository uses. The numeric IDs mean a renamed
+     repository, or a new one re-created under the same name, can't match.
    - The `production` GitHub environment accepts deployments from `main` only, so pull requests, including those
      from forks, can never assume the role.
 2. **A separate bootstrap for this project.**
