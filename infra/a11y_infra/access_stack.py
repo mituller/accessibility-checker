@@ -38,7 +38,6 @@ class DeployAccessStack(Stack):
         qualifier: str,
         service_stack_name: str,
         function_name: str,
-        alias_name: str,
         create_oidc_provider: bool = True,
         **kwargs: Any,
     ) -> None:
@@ -73,7 +72,7 @@ class DeployAccessStack(Stack):
                 },
             ),
         )
-        for statement in self._github_statements(alias_name):
+        for statement in self._github_statements():
             self.github_role.add_to_policy(statement)
 
         CfnOutput(self, "DeployRoleArn", value=self.github_role.role_arn)
@@ -195,7 +194,7 @@ class DeployAccessStack(Stack):
             ),
         ]
 
-    def _github_statements(self, alias_name: str) -> list[iam.PolicyStatement]:
+    def _github_statements(self) -> list[iam.PolicyStatement]:
         roles = [
             self._arn("iam", f"role/cdk-{self.qualifier}-{role}-role-{self.account}-{self.region}", region=False)
             for role in BOOTSTRAP_ROLES
@@ -208,7 +207,9 @@ class DeployAccessStack(Stack):
             iam.PolicyStatement(
                 sid="Rollback",
                 actions=["lambda:GetAlias", "lambda:UpdateAlias"],
-                resources=[self._arn("lambda", f"function:{self.function_name}:{alias_name}")],
+                # Lambda authorizes alias calls against the function's ARN, not the alias's (found on the first
+                # GitHub deploy). The function has one alias, `live`.
+                resources=[self._arn("lambda", f"function:{self.function_name}")],
             ),
             iam.PolicyStatement(sid="StackOutputs", actions=["cloudformation:DescribeStacks"], resources=stacks),
         ]

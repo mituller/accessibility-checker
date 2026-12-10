@@ -157,7 +157,7 @@ commit.
 - **Who can assume the role:** the trust policy requires `token.actions.githubusercontent.com:aud = sts.amazonaws.com`
   and `sub = repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:production`. A pull request from a fork can never match.
 - **What the role can do:** assume this project's CDK bootstrap roles (R7), and `lambda:GetAlias` and
-  `lambda:UpdateAlias` on this function's `live` alias, for rollback. Nothing else.
+  `lambda:UpdateAlias` on this function (Lambda checks alias calls against the function's ARN), for rollback. Nothing else.
 - **Manual deploys:** the owner runs `uv run --group infra scripts/deploy.py` with their own AWS credentials.
   This is the same script, for the first setup and for recovery (FR-008).
 

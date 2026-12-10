@@ -189,7 +189,7 @@ def test_i16_github_role_permissions(access: Template) -> None:
         f"arn:aws:iam::{ACCOUNT}:role/cdk-{BOOTSTRAP_QUALIFIER}-{name}-role-{ACCOUNT}-{REGION}"
         for name in ("deploy", "file-publishing", "image-publishing", "lookup")
     ]
-    alias = f"arn:aws:lambda:{ARN}:function:a11y-audit:live"
+    alias = f"arn:aws:lambda:{ARN}:function:a11y-audit"  # alias calls are authorized on the function
     assert granted == {
         "sts:AssumeRole": bootstrap,
         "lambda:GetAlias": [alias],
