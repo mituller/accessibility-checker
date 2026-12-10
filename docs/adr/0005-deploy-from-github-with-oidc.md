@@ -29,6 +29,8 @@ role has `AdministratorAccess`. The same AWS account also hosts the owner's webs
    - The bootstrap's CloudFormation execution role uses the customer-managed policy `A11yAuditCfnExecution`, defined
      in the `A11yAuditDeployAccess` stack.
    - The policy allows only the services the service stack uses.
+   - It may create one service-linked role, `AWSServiceRoleForAPIGateway`, which AWS needs the first time an
+     account gets an API Gateway custom domain. The statement names that role and only API Gateway's service.
 4. **The GitHub role can do almost nothing itself.** It may:
    - assume this project's four bootstrap roles (deploy, file publishing, image publishing, lookup);
    - call `lambda:GetAlias` and `lambda:UpdateAlias` on `a11y-audit:live`, for rollback;
@@ -41,9 +43,9 @@ in an action or resource.
 
 | Policy | Statement | Wildcard | Why it can't be narrower |
 |---|---|---|---|
-| `A11yAuditCfnExecution` | API Gateway management | `apigateway:GET/POST/PUT/PATCH/DELETE` on `arn:aws:apigateway:<region>::/*` | API Gateway IDs are generated at creation, so the ARN can't be known in advance |
+| `A11yAuditCfnExecution` | API Gateway management | `apigateway:GET/POST/PUT/PATCH/DELETE` and `apigateway:TagResource/UntagResource` on `arn:aws:apigateway:<region>::/*` | API Gateway IDs are generated at creation, so the ARN can't be known in advance |
 | `A11yAuditCfnExecution` | Certificate request | `acm:RequestCertificate`, `acm:DescribeCertificate`, `acm:ListCertificates` on `*` | ACM doesn't support resource-level permissions for request or list. Delete and tag are limited to `certificate/*` in the account and region |
-| `A11yAuditCfnExecution` | Budgets | `budgets:ModifyBudget`, `budgets:ViewBudget` on `arn:aws:budgets::<account>:budget/a11y-audit*` | Narrowed by name. The trailing `*` covers CloudFormation's generated suffix |
+| `A11yAuditCfnExecution` | Budgets | `budgets:ModifyBudget`, `budgets:ViewBudget` and the budget tag actions on `arn:aws:budgets::<account>:budget/a11y-audit*` | Narrowed by name. The trailing `*` covers CloudFormation's generated suffix |
 | `A11yAuditCfnExecution` | Logs describe | `logs:DescribeLogGroups` on `*` | This action doesn't support resource-level permissions |
 | `A11yAuditCfnExecution` | Route 53 change status | `route53:GetChange` on `arn:aws:route53:::change/*` | Change IDs are generated per request. Record changes themselves are limited to the given hosted zone |
 | `A11yAuditCfnExecution` | Named resources | `lambda:*`, `logs:*`, `sns:*`, `cloudwatch:*Alarm*` (plus alarm tagging), `iam:*Role*` on ARNs ending in `a11y-audit*` or, for roles, `A11yAuditService*` | Narrowed by name prefix. CloudFormation adds a generated suffix to names |

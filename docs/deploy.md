@@ -64,12 +64,14 @@ code 4. It never prints the email address.
 
    This runs three steps:
    1. Bootstraps CDK for this project only (qualifier `a11yaudit`, stack `A11yAuditToolkit`). Another CDK app in
-      the account, such as a website, is not affected.
+      the account, such as a website, is not affected. For the few minutes setup runs, CloudFormation uses
+      administrator access, so it can create or update the access stack.
    2. Deploys `A11yAuditDeployAccess`, which holds the GitHub deploy role and the execution policy
       `A11yAuditCfnExecution`.
    3. Bootstraps again, so CloudFormation deploys with that scoped policy instead of administrator access.
 
-   At the end it prints `DEPLOY_ROLE_ARN=…`.
+   At the end it prints `DEPLOY_ROLE_ARN=…`. Setup is safe to run again, for example after the execution policy
+   changes. It never changes the deployed service.
 
    If step 2 fails because GitHub's OIDC provider already exists in the account (an account can have only one),
    run the command again with `--existing-oidc-provider`.
@@ -192,6 +194,7 @@ new subscription from the email AWS sends. The old address stops getting alerts.
 | 421 "Misdirected Request" | The request's Host header isn't the public address. The server only answers for `a11y.<domain>` | Use the custom address. The `execute-api` address is turned off on purpose |
 | 429 "Too Many Requests" | The shared limit (1 request a second, bursts of 10) was reached, or the service is offline | Wait a few seconds and retry. Check `SERVICE_ONLINE` |
 | The first request after a quiet period takes a few seconds | Cold start: Lambda is starting a new copy of the server | Nothing. `remote_check.py` retries for this reason |
+| Right after the first deployment, the check reports "certificate name does not match" | The new address isn't serving its own certificate yet. This takes a few minutes | The first deployment waits up to 5 minutes for this. If it still fails, wait and run `uv run scripts/remote_check.py --url https://<host>/mcp`, then deploy again |
 | The deploy waits a long time at the certificate | DNS validation is pending | Check that the hosted zone ID matches the domain, and that the domain's name servers are the zone's |
 | The check fails with "could not reach the server" | DNS for the new address hasn't spread yet, or the custom domain isn't mapped | Wait a few minutes and run `remote_check.py` again |
 | Setup step 2 fails on the OIDC provider | GitHub's provider already exists in the account | Run `--setup --existing-oidc-provider` |

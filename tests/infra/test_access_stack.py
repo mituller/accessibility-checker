@@ -89,7 +89,15 @@ PERMITTED_WILDCARDS: list[tuple[set[str], list[str]]] = [
         [f"arn:aws:cloudwatch:{ARN}:alarm:a11y-audit*"],
     ),
     (
-        {"apigateway:GET", "apigateway:POST", "apigateway:PUT", "apigateway:PATCH", "apigateway:DELETE"},
+        {
+            "apigateway:GET",
+            "apigateway:POST",
+            "apigateway:PUT",
+            "apigateway:PATCH",
+            "apigateway:DELETE",
+            "apigateway:TagResource",
+            "apigateway:UntagResource",
+        },
         [f"arn:aws:apigateway:{REGION}::/*"],
     ),
     ({"acm:RequestCertificate", "acm:DescribeCertificate", "acm:ListCertificates"}, ["*"]),
@@ -103,7 +111,16 @@ PERMITTED_WILDCARDS: list[tuple[set[str], list[str]]] = [
         [f"arn:aws:acm:{ARN}:certificate/*"],
     ),
     ({"route53:GetChange"}, ["arn:aws:route53:::change/*"]),
-    ({"budgets:ModifyBudget", "budgets:ViewBudget"}, [f"arn:aws:budgets::{ACCOUNT}:budget/a11y-audit*"]),
+    (
+        {
+            "budgets:ModifyBudget",
+            "budgets:ViewBudget",
+            "budgets:TagResource",
+            "budgets:UntagResource",
+            "budgets:ListTagsForResource",
+        },
+        [f"arn:aws:budgets::{ACCOUNT}:budget/a11y-audit*"],
+    ),
     (
         {"cloudformation:DescribeStacks"},
         [
@@ -139,6 +156,19 @@ def test_i15_execution_policy(access: Template) -> None:
     resources = [r for s in policy["Properties"]["PolicyDocument"]["Statement"] for r in as_list(s["Resource"])]
     assert f"arn:aws:route53:::hostedzone/{ZONE_ID}" in resources  # record changes only in the given zone
     assert "arn:aws:route53:::hostedzone/*" not in resources
+
+
+def test_i15_api_gateway_service_linked_role(access: Template) -> None:
+    [policy] = access.find_resources("AWS::IAM::ManagedPolicy").values()
+    [statement] = [
+        s
+        for s in policy["Properties"]["PolicyDocument"]["Statement"]
+        if "iam:CreateServiceLinkedRole" in as_list(s["Action"])
+    ]
+    assert as_list(statement["Resource"]) == [
+        f"arn:aws:iam::{ACCOUNT}:role/aws-service-role/ops.apigateway.amazonaws.com/AWSServiceRoleForAPIGateway"
+    ]
+    assert statement["Condition"] == {"StringEquals": {"iam:AWSServiceName": "ops.apigateway.amazonaws.com"}}
 
 
 # --- I-16: what the GitHub role may do ---------------------------------------------------------------------------

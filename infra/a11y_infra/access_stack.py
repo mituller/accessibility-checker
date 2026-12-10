@@ -21,6 +21,9 @@ GITHUB_OIDC_HOST = "token.actions.githubusercontent.com"
 BOOTSTRAP_ROLES = ("deploy", "file-publishing", "image-publishing", "lookup")
 
 
+APIGATEWAY_OPS = "ops.apigateway.amazonaws.com"
+
+
 class DeployAccessStack(Stack):
     def __init__(
         self,
@@ -124,8 +127,29 @@ class DeployAccessStack(Stack):
             ),
             allow(
                 "ApiGateway",
-                ["apigateway:GET", "apigateway:POST", "apigateway:PUT", "apigateway:PATCH", "apigateway:DELETE"],
+                # Tagging is checked as its own action, apart from the HTTP verbs (found on the first deploy).
+                [
+                    "apigateway:GET",
+                    "apigateway:POST",
+                    "apigateway:PUT",
+                    "apigateway:PATCH",
+                    "apigateway:DELETE",
+                    "apigateway:TagResource",
+                    "apigateway:UntagResource",
+                ],
                 [f"arn:aws:apigateway:{self.region}::/*"],
+            ),
+            # The first API Gateway custom domain in an account creates this service-linked role
+            # (found on the first deploy). Only that one role, and only for API Gateway.
+            iam.PolicyStatement(
+                sid="ApiGatewayServiceRole",
+                actions=["iam:CreateServiceLinkedRole"],
+                resources=[
+                    self._arn(
+                        "iam", f"role/aws-service-role/{APIGATEWAY_OPS}/AWSServiceRoleForAPIGateway", region=False
+                    )
+                ],
+                conditions={"StringEquals": {"iam:AWSServiceName": APIGATEWAY_OPS}},
             ),
             allow(
                 "CertificateRequest",
@@ -150,7 +174,13 @@ class DeployAccessStack(Stack):
             allow("DnsChange", ["route53:GetChange"], ["arn:aws:route53:::change/*"]),
             allow(
                 "Budget",
-                ["budgets:ModifyBudget", "budgets:ViewBudget"],
+                [
+                    "budgets:ModifyBudget",
+                    "budgets:ViewBudget",
+                    "budgets:TagResource",
+                    "budgets:UntagResource",
+                    "budgets:ListTagsForResource",
+                ],
                 [self._arn("budgets", f"budget/{named}", region=False)],
             ),
             # CloudFormation resolves the template's bootstrap-version check with this role.

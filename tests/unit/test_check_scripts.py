@@ -47,8 +47,9 @@ def test_q03_error_answer(mcp_url: str) -> None:
     assert "error" in message
 
 
-def test_q04_full_comparison(mcp_url: str, capsys: pytest.CaptureFixture[str]) -> None:
-    assert asyncio.run(remote_check.compare_full(mcp_url)) == []
+def test_q04_full_comparison(mcp_url: str, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    assert asyncio.run(remote_check.compare_full(mcp_url, pace=0)) == []
+    monkeypatch.setattr(remote_check, "FULL_PACE_SECONDS", 0)
     assert remote_check.main(["--url", mcp_url, "--retries", "1", "--full"]) == 0
     assert "all 10 scenarios match" in capsys.readouterr().out
 

@@ -54,14 +54,16 @@ class World:
     environ: dict[str, str] = field(default_factory=lambda: dict(ENV))
     commands: list[Command] = field(default_factory=list[Command])
     checked: list[str] = field(default_factory=list[str])
+    first_flags: list[bool] = field(default_factory=list[bool])
     lines: list[str] = field(default_factory=list[str])
 
     def run(self, command: Sequence[str], env: Mapping[str, str], cwd: Path) -> int:
         self.commands.append((list(command), dict(env), cwd))
         return self.cdk_exit
 
-    def check(self, url: str) -> tuple[bool, str]:
+    def check(self, url: str, first: bool) -> tuple[bool, str]:
         self.checked.append(url)
+        self.first_flags.append(first)
         passed = self.checks.pop(0)
         return passed, f"Check {'passed' if passed else 'failed'} at {url}."
 
@@ -121,6 +123,7 @@ def test_p02_success(world: World) -> None:
     assert cwd == deploy.INFRA_DIR
     assert world.lambda_.regions == ["us-east-1"]
     assert world.checked == [URL]
+    assert world.first_flags == [False]  # a later deployment: the short wait, so rollback stays quick
     assert world.lambda_.updates == []
     assert "Version live now: 7" in world.output
     assert f"version {SHA} is live" in world.output
@@ -131,6 +134,7 @@ def test_p03_check_fails_rolls_back(world: World) -> None:
     assert world.main() == 1
     assert world.lambda_.updates == ["7"]
     assert world.checked == [URL, URL]
+    assert world.first_flags == [False, False]
     assert "Rolled back: version 7 is live again" in world.output
 
 
@@ -139,6 +143,8 @@ def test_p04_check_fails_on_first_deployment(world: World) -> None:
     world.checks = [False]
     assert world.main() == 2
     assert world.lambda_.updates == []
+    assert world.first_flags == [True]  # a new domain: wait for its certificate
+    assert "waiting up to 5 minutes" in world.output
     assert "first deployment" in world.output
     assert "no earlier version" in world.output
 
@@ -219,7 +225,10 @@ def test_setup_order_and_output() -> None:
     first, second, third = (command for command, _, _ in world.commands)
     assert first[:4] == ["npx", "cdk", "bootstrap", "aws://111111111111/us-east-1"]
     assert first[4:6] == ["--qualifier", "a11yaudit"]
-    assert "--cloudformation-execution-policies" not in first
+    # Explicit, so a rerun doesn't keep the scoped policy, which can't update the access stack.
+    assert (
+        first[first.index("--cloudformation-execution-policies") + 1] == "arn:aws:iam::aws:policy/AdministratorAccess"
+    )
     assert second[2:4] == ["deploy", "A11yAuditDeployAccess"]
     assert "githubOidcProvider=existing" not in second
     assert third[2:6] == ["bootstrap", "aws://111111111111/us-east-1", "--qualifier", "a11yaudit"]

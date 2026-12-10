@@ -55,7 +55,7 @@ class LambdaApi(Protocol):
 
 
 Runner = Callable[[Sequence[str], Mapping[str, str], Path], int]
-Checker = Callable[[str], tuple[bool, str]]
+Checker = Callable[[str, bool], tuple[bool, str]]  # (url, first deployment)
 
 
 def _run(command: Sequence[str], env: Mapping[str, str], cwd: Path) -> int:
@@ -68,9 +68,17 @@ def _lambda_client(region: str) -> LambdaApi:
     return cast(LambdaApi, boto3.client("lambda", region_name=region))  # pyright: ignore[reportUnknownMemberType]
 
 
-def _check(url: str) -> tuple[bool, str]:
+# A new custom domain takes a few minutes to serve its certificate, so the first deployment waits up to 5 minutes.
+# Later deployments keep the short wait (enough for a cold start), so a bad version is rolled back quickly.
+FIRST_CHECK_RETRIES = 30
+FIRST_CHECK_DELAY = 10
+
+
+def _check(url: str, first: bool) -> tuple[bool, str]:
     import remote_check
 
+    if first:
+        return remote_check.check(url, retries=FIRST_CHECK_RETRIES, delay=FIRST_CHECK_DELAY)
     return remote_check.check(url)
 
 
@@ -125,10 +133,14 @@ def cdk_deploy_command(config: DeployConfig) -> list[str]:
     return cdk_command(config, "deploy", SERVICE_STACK, "--require-approval", "never")
 
 
-def bootstrap_command(config: DeployConfig, execution_policy_arn: str | None = None) -> list[str]:
+# Setup step 1 names this explicitly: `cdk bootstrap` without a policy keeps the previous one, and the scoped policy
+# can't update the access stack that defines it (it may not change IAM policies).
+ADMIN_POLICY_ARN = "arn:aws:iam::aws:policy/AdministratorAccess"
+
+
+def bootstrap_command(config: DeployConfig, execution_policy_arn: str) -> list[str]:
     args = ["bootstrap", f"aws://{config.account}/{config.region}", "--qualifier", BOOTSTRAP_QUALIFIER]
-    if execution_policy_arn:
-        args += ["--cloudformation-execution-policies", execution_policy_arn]
+    args += ["--cloudformation-execution-policies", execution_policy_arn]
     return cdk_command(config, *args)
 
 
@@ -187,7 +199,9 @@ def deploy(config: DeployConfig, deps: Deps) -> int:
         out("Deployment succeeded: the service is offline and refuses all requests. No check was run.")
         return EXIT_OK
 
-    passed, message = deps.check(config.public_url)
+    if previous is None:
+        out("First deployment: waiting up to 5 minutes for the new address to start serving its certificate.")
+    passed, message = deps.check(config.public_url, previous is None)
     out(message)
     if passed:
         out(f"Deployment succeeded: version {config.version} is live at {config.public_url}.")
@@ -200,7 +214,7 @@ def deploy(config: DeployConfig, deps: Deps) -> int:
 
     out(f"Rolling back: pointing {ALIAS_NAME} to version {previous}.")
     client.update_alias(FunctionName=FUNCTION_NAME, Name=ALIAS_NAME, FunctionVersion=previous)
-    passed_again, message_again = deps.check(config.public_url)
+    passed_again, message_again = deps.check(config.public_url, False)
     out(message_again)
     if passed_again:
         out(f"Rolled back: version {previous} is live again and passes the check. The new version failed it.")
@@ -214,7 +228,8 @@ def setup(config: DeployConfig, deps: Deps, *, existing_oidc_provider: bool) -> 
     out = deps.out
     env = cdk_environment(config, deps.environ)
     out(f"Step 1 of 3: bootstrapping CDK for this project only (qualifier {BOOTSTRAP_QUALIFIER}).")
-    if deps.run(bootstrap_command(config), env, INFRA_DIR) != 0:
+    out("CloudFormation uses administrator access until step 3 switches it to the scoped policy.")
+    if deps.run(bootstrap_command(config, ADMIN_POLICY_ARN), env, INFRA_DIR) != 0:
         out("Setup failed at step 1: the bootstrap did not complete.")
         return EXIT_CDK_FAILED
 

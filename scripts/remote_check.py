@@ -93,7 +93,14 @@ def check(
     return False, f"Check failed after {retries} attempts: {reason}."
 
 
-async def compare_full(url: str, timeout: float = 15, local: FastMCP | None = None) -> list[str]:
+# The public stage allows 1 request per second (bursts of 10), so the full comparison paces its requests to stay
+# under the limit instead of being throttled part-way through.
+FULL_PACE_SECONDS = 1.1
+
+
+async def compare_full(
+    url: str, timeout: float = 15, local: FastMCP | None = None, pace: float = FULL_PACE_SECONDS
+) -> list[str]:
     """Compare tool listing and quickstart scenarios 1-10 between the server and an in-process app."""
     differences: list[str] = []
     async with _remote(url, timeout) as remote, Client(local or create_app()) as here:
@@ -106,6 +113,7 @@ async def compare_full(url: str, timeout: float = 15, local: FastMCP | None = No
             if (r.description, r.input_schema, r.output_schema) != (h.description, h.input_schema, h.output_schema):
                 differences.append(f"tool {name}: description or schemas differ")
         for number, query in enumerate(QUICKSTART_QUERIES, start=1):
+            await asyncio.sleep(pace)
             if await _ask(remote, query) != await _ask(here, query):
                 differences.append(f"scenario {number} ({query!r}): the server's answer differs from the local one")
     return differences
@@ -128,7 +136,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not passed:
         return 1
     if args.full:
-        differences = asyncio.run(compare_full(args.url, args.timeout))
+        differences = asyncio.run(compare_full(args.url, args.timeout, pace=FULL_PACE_SECONDS))
         if differences:
             print(f"Comparison failed: {len(differences)} of {len(QUICKSTART_QUERIES) + 1} checks differ.")
             for difference in differences:
