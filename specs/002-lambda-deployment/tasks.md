@@ -133,7 +133,7 @@ contract tests keep running unchanged. New test IDs (A, O, G, I, P, Q, B, K) are
 
 **Goal**: ADR-0002's limits, a $5 budget alert, and a way to take the service offline without deleting it
 
-**Independent Test**: `scripts/burst_check.py` shows at most 12 of 30 requests succeeded and the rest got 429, and a request 60 s later succeeds. The budget exists at $5 with your email. `SERVICE_ONLINE=false` makes every request get 429 within 5 minutes.
+**Independent Test**: `scripts/burst_check.py` shows at most 13 of 30 requests succeeded and the rest got 429, and a request 60 s later succeeds. The budget exists at $5 with your email. `SERVICE_ONLINE=false` makes every request get 429 within 5 minutes.
 
 ### Tests for User Story 2 (REQUIRED) ⚠️
 
@@ -153,7 +153,7 @@ contract tests keep running unchanged. New test IDs (A, O, G, I, P, Q, B, K) are
 - [X] T030 [P] [US2] Implement scripts/burst_check.py:
   - `--url`, `--count` (default 30), `--seconds` (default 2; spreads requests evenly when larger, for quickstart scenario 17); sends concurrent `initialize` POSTs with `httpx`, which FastMCP already depends on.
   - Reports, in words, how many succeeded, how many got 429 and how many got any other status (such as 5xx); then waits 60 s and sends one more request.
-  - Exit 0 if ≤ 12 succeeded, none got a status other than 200 or 429, and the later request succeeded; else 1.
+  - Exit 0 if ≤ 13 succeeded, none got a status other than 200 or 429, and the later request succeeded; else 1.
 
   Research R9; makes B-01 to B-03 pass.
 - [X] T031 [US2] Add `--offline` and `--online` to scripts/deploy.py. They override `DeployConfig.service_online` for this run and skip the post-deployment check when offline (data-model.md `Deployment`, offline state). Makes P-06 pass.

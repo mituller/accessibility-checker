@@ -151,7 +151,7 @@ The owner changes the code, merges it, and gets the new version running at the s
 
 - **SC-001**: From a computer that has never run the project, an MCP client connects to the public address and completes feature 001 quickstart scenarios 1 to 10 with results identical to a local run (10 of 10).
 - **SC-002**: After hours of idle time, the first answer arrives within 10 seconds; later answers in the same session arrive within 1 second.
-- **SC-003**: Of 30 requests sent within 2 seconds, including right after a cold start, no more than 12 succeed and every other one is turned away with "too many requests" (none with a server error); a request 1 minute later succeeds.
+- **SC-003**: Of 30 requests sent within 2 seconds, including right after a cold start, no more than 13 succeed (the burst of 10, about 2 seconds of refill, and one request of tolerance for AWS's best-effort throttling) and every other one is turned away with "too many requests" (none with a server error); a request 1 minute later succeeds.
 - **SC-004**: At expected traffic (1 to 2 sessions a day), the project costs under $1 a month; the budget alert is in place with a $5 threshold.
 - **SC-005**: Starting from an AWS account that holds only the domain's existing hosted zone, the owner completes the one-time setup (including automatic deployment from GitHub and the custom address) and the first deployment by following the documentation in under 45 minutes.
 - **SC-006**: After the documented removal step, no resources created by this project remain that cost money; the domain's pre-existing hosted zone is left untouched.

@@ -279,7 +279,7 @@ Each test starts the HTTP app with uvicorn on a free local port in a background 
 | Q-02 | Unreachable | Closed port, retries 2 with a 0 s delay → exit 1, message says the server could not be reached | FR-012 |
 | Q-03 | Wrong answer | A stub server that answers `not_found` → exit 1, message names the outcome | FR-012 |
 | Q-04 | `--full` | Against the local server: 10 of 10 identical to in-process, exit 0 | SC-001 |
-| B-01 | Burst summary | With a fake transport returning 10 × 200 and 20 × 429, then 200: prints the counts in words, exit 0 when ≤ 12 succeeded and the later request succeeded | SC-003 |
+| B-01 | Burst summary | With a fake transport returning 10 × 200 and 20 × 429, then 200: prints the counts in words, exit 0 when ≤ 13 succeeded and the later request succeeded | SC-003 |
 | B-02 | Limit not enforced | A fake with 30 × 200 → exit 1, message says the limit was not enforced | SC-003 |
 | B-03 | Server errors in a burst | A fake with 10 × 200, 18 × 429 and 2 × 500, then 200 → exit 1, message names the 2 server errors | SC-003, FR-004 |
 

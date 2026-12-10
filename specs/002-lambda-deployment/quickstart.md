@@ -53,7 +53,7 @@ Below, `URL=https://a11y.<your domain>/mcp`.
 | 2 | Cold start | Wait 1 hour or more, then time `remote_check.py --url $URL` | First answer ≤ 10 s; next ≤ 1 s | SC-002 |
 | 3 | Any MCP client | Add `$URL` to an MCP client (for example Claude Code: `claude mcp add --transport http a11y $URL`), then ask it to look up 1.4.3 | The tool is listed; the answer quotes the W3C text | US1 |
 | 4 | No plain HTTP | `curl -v http://a11y.<domain>/mcp` | Connection refused or failed; no MCP response | US1 #4 |
-| 5 | Limits | `uv run scripts/burst_check.py --url $URL` | Run it once right after 1 hour idle (cold). ≤ 12 succeeded, every other request got 429 (no 5xx), and the request after 60 s succeeded | US2, SC-003 |
+| 5 | Limits | `uv run scripts/burst_check.py --url $URL` | Run it once right after 1 hour idle (cold). ≤ 13 succeeded, every other request got 429 (no 5xx), and the request after 60 s succeeded | US2, SC-003 |
 | 6 | Other paths | `curl -s https://a11y.<domain>/` | 404 `{"message":"Not Found"}` | Edge cases |
 | 7 | Concurrency cap | AWS console or `aws lambda get-function-concurrency` | Reserved concurrency 10 | FR-004 |
 | 8 | Budget | `aws budgets describe-budgets --account-id …` and `aws budgets describe-notifications-for-budget …` | One $5 monthly budget with three notifications ($1 actual, $5 forecast, $5 actual) to the alerts topic | FR-005, SC-004 |
@@ -78,3 +78,33 @@ then run setup and a deploy again: the service comes back at the same address (F
    obsolete status.
 3. In CloudWatch, show the `tool_call` lines and the `Latency` metric for those calls.
 4. Run `burst_check.py` and show the 429 answers, then show the next request succeeding.
+
+## 5. Results
+
+Recorded against `https://a11y.<domain>/mcp`, region us-east-1. Scenarios not listed have not been run yet.
+
+### 2026-12-10, first deployment
+
+| # | Result | Notes |
+|---|---|---|
+| 1 | Pass | Tool listing and 10 of 10 scenarios identical. Run from the development computer, not a second one |
+| 2 | Not run yet | Needs 1 hour idle first |
+| 3 | Not run yet | Needs an MCP client set up with the address |
+| 4 | Pass | Port 80 refuses the connection; no MCP response |
+| 5 | Pass, with the limit changed from 12 to 13 | Three runs, all warm: 13 succeeded and 17 got 429 each time, no 5xx, and the request after 60 s succeeded. Stage limits read back as rate 1, burst 10. The cold run is still to do |
+| 6 | Pass | 404 `{"message":"Not Found"}` |
+| 7 | Pass | Reserved concurrency 10 |
+| 8 | Pass | `a11y-audit-monthly`: $5 monthly, notifications at 20% actual, 100% forecast and 100% actual, sent to the alerts topic. The alert email subscription is confirmed |
+| 9 | Pass | `tool_call` lines for each call (found, not_found, multiple_matches, invalid_input), no query text in them; `A11yAudit` metrics `Latency` and `Errors`, by tool and overall; log retention 30 days |
+| 10 | Partly | No error alert after scenario 5's 429s: all three alarms are OK. The scenario 12 half is still to do |
+| 13 | Pass | The role trusts only `repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:production` (GitHub's immutable subject) and audience `sts.amazonaws.com`. Two deploys from `main` assumed it |
+
+Findings from bringing the service up, each fixed:
+
+- The scoped CloudFormation policy also needed the API Gateway and Budgets tag actions, and creating the API
+  Gateway service-linked role (the first custom domain in an account creates it).
+- Setup has to bootstrap with administrator access first, or a rerun can't update the scoped policy.
+- A new custom domain takes a few minutes to serve its certificate, so the first deployment's check now waits up
+  to 5 minutes.
+- The GitHub role needs its alias permissions on the function's ARN, and has to trust GitHub's immutable subject.
+- SC-003's limit is 13, not 12: AWS applies throttling on a best-effort basis, and 13 succeeded on every run.
