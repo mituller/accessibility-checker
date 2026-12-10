@@ -36,6 +36,21 @@ To add the server to Claude Code from this folder:
 claude mcp add a11y-audit -- uv run --directory "$(pwd)" a11y-audit
 ```
 
+## Use the hosted server
+
+The server also runs on AWS Lambda at an address of the form `https://a11y.<domain>/mcp`, over Streamable HTTP.
+It needs no sign-in and no installation. To add it to Claude Code:
+
+```bash
+claude mcp add --transport http a11y-audit https://a11y.<domain>/mcp
+```
+
+All callers share one limit: 1 request a second, with bursts of up to 10. If several people use it at once,
+for example during a demo, a request may briefly get "too many requests". Wait a few seconds and try again. The
+hosted server logs each tool call's outcome and timing, but never the text you look up.
+
+To run your own copy, see [the deployment runbook](docs/deploy.md).
+
 ## The `get_criterion` tool
 
 `get_criterion` takes one input, `query`, of 1 to 200 characters. The query can be:

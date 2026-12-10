@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-09
+- **Related:** [ADR-0002](0002-public-access-with-throttling.md) (public access with throttling; reserved concurrency 10, as amended), [ADR-0004](0004-lambda-web-adapter.md) (runtime adapter)
 
 ## Context
 

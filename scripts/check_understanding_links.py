@@ -30,7 +30,7 @@ def main() -> int:
     _, criteria = load_wcag()
     urls = [(sc.number, sc.understanding_url) for sc in criteria]
     with ThreadPoolExecutor(max_workers=8) as pool:
-        statuses = list(pool.map(lambda item: status_of(item[1]), urls))
+        statuses = list(pool.map(status_of, [url for _, url in urls]))
     failures = [(number, url, status) for (number, url), status in zip(urls, statuses, strict=True) if status != 200]
     for number, url, status in failures:
         print(f"Failed: {number} {url} returned {status}")

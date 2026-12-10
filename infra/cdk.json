@@ -1,0 +1,7 @@
+{
+  "app": "uv run --group infra python app.py",
+  "watch": {
+    "exclude": ["cdk.out", "node_modules"]
+  },
+  "context": {}
+}

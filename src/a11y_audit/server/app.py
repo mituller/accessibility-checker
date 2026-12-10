@@ -1,9 +1,12 @@
 """Server entry point: builds the FastMCP app and runs it over stdio or Streamable HTTP."""
 
 import argparse
+import os
 import sys
 import time
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 from fastmcp import FastMCP
 
@@ -14,6 +17,10 @@ from a11y_audit.server.criterion_tool import register_criterion_tool
 from a11y_audit.server.observability import ToolMetricsMiddleware, configure_logging, log_event
 
 SERVER_NAME = "a11y-audit"
+MCP_PATH = "/mcp"
+# Comma-separated host names the hosted server answers to (research R2). When set, Host and Origin headers are
+# checked strictly (DNS-rebinding protection); requests naming any other host get 421 Misdirected Request.
+ALLOWED_HOSTS_ENV = "A11Y_ALLOWED_HOSTS"
 INSTRUCTIONS = (
     "Helps find, understand and fix accessibility issues against the Web Content Accessibility Guidelines "
     "(WCAG). Results quote W3C text unchanged and link to the W3C source."
@@ -39,6 +46,18 @@ def create_app(data_path: Path | None = None) -> FastMCP:
     return app
 
 
+def http_options(environ: Mapping[str, str] | None = None) -> dict[str, Any]:
+    """Options for FastMCP's HTTP transport: stateless with JSON responses (research R1), plus allowed hosts."""
+    env = os.environ if environ is None else environ
+    options: dict[str, Any] = {"path": MCP_PATH, "stateless_http": True, "json_response": True}
+    hosts = [host.strip() for host in env.get(ALLOWED_HOSTS_ENV, "").split(",") if host.strip()]
+    if hosts:
+        # FastMCP 4.2.8 leaves Host/Origin checking off by default; turn it on, strictly, for the hosted server.
+        options["allowed_hosts"] = hosts
+        options["host_origin_protection"] = True
+    return options
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog=SERVER_NAME, description="Run the a11y-audit MCP server.")
     parser.add_argument("--transport", choices=("stdio", "http"), default="stdio", help="default: stdio")
@@ -59,7 +78,7 @@ def main(argv: list[str] | None = None, data_path: Path | None = None) -> None:
     if args.transport == "stdio":
         app.run(transport="stdio", show_banner=False)
     else:
-        app.run(transport="http", host=args.host, port=args.port, path="/mcp", show_banner=False)
+        app.run(transport="http", host=args.host, port=args.port, show_banner=False, **http_options())
 
 
 if __name__ == "__main__":

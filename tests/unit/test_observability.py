@@ -1,4 +1,4 @@
-"""O-01 to O-06: JSON logging and Embedded Metric Format metrics (research R9)."""
+"""O-01 to O-09: JSON logging and Embedded Metric Format metrics (research R8, R9)."""
 
 import io
 import json
@@ -11,6 +11,9 @@ from fastmcp import Client, FastMCP
 from fastmcp.exceptions import ToolError
 from fastmcp.tools import ToolResult
 
+from a11y_audit.domain.lookup import CriterionIndex
+from a11y_audit.domain.models import InputError
+from a11y_audit.domain.wcag_data import load_wcag
 from a11y_audit.server.app import create_app
 from a11y_audit.server.observability import JsonFormatter, ToolMetricsMiddleware, configure_logging
 
@@ -50,6 +53,8 @@ def _test_app() -> FastMCP:
     def echo(query: str) -> ToolResult:  # pyright: ignore[reportUnusedFunction]
         if query == "fail":
             raise ToolError("failed on purpose")
+        if query == "crash":
+            raise RuntimeError("crashed on purpose")
         return ToolResult(content="ok", structured_content={"outcome": "found"})
 
     return app
@@ -78,7 +83,7 @@ async def test_o02_embedded_metric_format(log_stream: io.StringIO) -> None:
     line = _tool_lines(log_stream)[0]
     directive = line["_aws"]["CloudWatchMetrics"][0]
     assert directive["Namespace"] == "A11yAudit"
-    assert directive["Dimensions"] == [["tool"]]
+    assert directive["Dimensions"] == [["tool"], []]  # O-09: per tool, plus one series for all tools
     assert {m["Name"]: m["Unit"] for m in directive["Metrics"]} == {"Latency": "Milliseconds", "Errors": "Count"}
     assert isinstance(line["_aws"]["Timestamp"], int)
     assert line["Latency"] == line["latency_ms"]
@@ -86,12 +91,53 @@ async def test_o02_embedded_metric_format(log_stream: io.StringIO) -> None:
 
 
 @pytest.mark.anyio
-async def test_o03_error_call_counts_one_error(log_stream: io.StringIO) -> None:
-    await _call(_test_app(), "fail")
+@pytest.mark.parametrize(("query", "error"), [("fail", "ToolError"), ("crash", "RuntimeError")])
+async def test_o03_error_call_counts_one_error(log_stream: io.StringIO, query: str, error: str) -> None:
+    await _call(_test_app(), query)
     line = _tool_lines(log_stream)[0]
     assert line["Errors"] == 1
     assert line["outcome"] == "error"
-    assert line["error"] == "ToolError"
+    assert line["error"] == error
+
+
+@pytest.mark.anyio
+async def test_o03_success_counts_no_error(log_stream: io.StringIO) -> None:
+    await _call(_test_app(), "x")
+    assert _tool_lines(log_stream)[0]["Errors"] == 0
+
+
+@pytest.mark.anyio
+async def test_o03_internal_failure_in_real_tool(log_stream: io.StringIO, monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken(self: CriterionIndex, query: str) -> None:
+        raise RuntimeError("index broke")
+
+    monkeypatch.setattr(CriterionIndex, "lookup", broken)
+    async with Client(create_app()) as client:
+        result = await client.call_tool("get_criterion", {"query": "1.4.3"}, raise_on_error=False)
+    assert result.is_error
+    line = _tool_lines(log_stream)[0]
+    assert line["Errors"] == 1
+    assert line["outcome"] == "error"
+    assert line["error"] == "RuntimeError"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("query", ["", "   ", "x" * 201])
+async def test_o08_invalid_input_is_not_an_error(log_stream: io.StringIO, query: str) -> None:
+    async with Client(create_app()) as client:
+        result = await client.call_tool("get_criterion", {"query": query}, raise_on_error=False)
+    assert result.is_error  # the tool's answer is unchanged from feature 001 (contract C-10)
+    message = "".join(getattr(block, "text", "") for block in result.content)
+    assert message
+    with pytest.raises(InputError) as raised:
+        CriterionIndex(*load_wcag()).lookup(query)
+    assert message == str(raised.value)
+    line = _tool_lines(log_stream)[0]
+    assert line["outcome"] == "invalid_input"
+    assert line["Errors"] == 0
+    assert line["error"] is None
+    if query.strip():
+        assert query not in log_stream.getvalue()
 
 
 @pytest.mark.anyio

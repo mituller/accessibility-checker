@@ -1,0 +1,9 @@
+{
+  "name": "a11y-audit-infra",
+  "private": true,
+  "description": "Pins the AWS CDK command-line tool used to synthesize and deploy infra/ (feature 002).",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "aws-cdk": "2.1149.0"
+  }
+}

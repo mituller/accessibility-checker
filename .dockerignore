@@ -1,0 +1,19 @@
+# Keep the image small and free of secrets (research R10).
+.git
+.github
+.venv
+venv
+node_modules
+infra/
+specs/
+tests/
+docs/
+scripts/
+.specify/
+.claude/
+.env*
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.DS_Store
