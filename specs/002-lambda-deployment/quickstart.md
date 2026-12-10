@@ -88,10 +88,10 @@ Recorded against `https://a11y.<domain>/mcp`, region us-east-1. Scenarios not li
 | # | Result | Notes |
 |---|---|---|
 | 1 | Pass | Tool listing and 10 of 10 scenarios identical. Run from the development computer, not a second one |
-| 2 | Not run yet | Needs 1 hour idle first |
+| 2 | Pass | After 88 minutes idle, the whole check took 2.8 s, including starting Python; the logs show a cold start. Warm requests afterwards took 0.24 to 0.26 s |
 | 3 | Not run yet | Needs an MCP client set up with the address |
 | 4 | Pass | Port 80 refuses the connection; no MCP response |
-| 5 | Pass, with the limit changed from 12 to 13 | Three runs, all warm: 13 succeeded and 17 got 429 each time, no 5xx, and the request after 60 s succeeded. Stage limits read back as rate 1, burst 10. The cold run is still to do |
+| 5 | Pass, with the limit changed from 12 to 13 | Three warm runs: 13 succeeded and 17 got 429 each time. The cold run, right after scenario 2: 11 succeeded and 19 got 429. No 5xx in any run, and the request after 60 s always succeeded. Stage limits read back as rate 1, burst 10 |
 | 6 | Pass | 404 `{"message":"Not Found"}` |
 | 7 | Pass | Reserved concurrency 10 |
 | 8 | Pass | `a11y-audit-monthly`: $5 monthly, notifications at 20% actual, 100% forecast and 100% actual, sent to the alerts topic. The alert email subscription is confirmed |
