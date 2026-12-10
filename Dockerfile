@@ -37,4 +37,6 @@ ENV PATH=/app/.venv/bin:$PATH \
 
 USER app
 EXPOSE 8080
-CMD ["a11y-audit", "--transport", "http", "--host", "0.0.0.0", "--port", "8080"]
+# ROLLBACK DRILL (quickstart scenario 12): the server listens on 8081 but the adapter waits on 8080, so this
+# version never becomes ready and the deploy check must fail and roll back. Revert this commit afterwards.
+CMD ["a11y-audit", "--transport", "http", "--host", "0.0.0.0", "--port", "8081"]
