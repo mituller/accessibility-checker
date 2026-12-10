@@ -93,6 +93,12 @@ def test_b02_limit_not_enforced(capsys: pytest.CaptureFixture[str]) -> None:
     assert "The limit was not enforced" in out
 
 
+@pytest.mark.parametrize(("succeeded", "status"), [(13, 0), (14, 1)])
+def test_b02_boundary(succeeded: int, status: int) -> None:
+    # 13 is the live result: burst 10, about 2 s of refill, and AWS's best-effort tolerance (SC-003).
+    assert run_burst([200] * succeeded + [429] * (30 - succeeded)) == status
+
+
 def test_b03_server_errors(capsys: pytest.CaptureFixture[str]) -> None:
     assert run_burst([200] * 10 + [429] * 18 + [500] * 2) == 1
     out = capsys.readouterr().out
