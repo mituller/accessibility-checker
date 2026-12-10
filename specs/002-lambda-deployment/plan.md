@@ -252,7 +252,7 @@ Each test starts the HTTP app with uvicorn on a free local port in a background 
 
 | ID | Case | Expected | Checks |
 |---|---|---|---|
-| I-14 | GitHub trust | The role trusts the GitHub OIDC provider with `StringEquals` `aud = sts.amazonaws.com` and `sub = repo:mituller/accessibility-checker:environment:production`. No `StringLike` or wildcard in `sub` | FR-008, edge case (forks) |
+| I-14 | GitHub trust | The role trusts the GitHub OIDC provider with `StringEquals` `aud = sts.amazonaws.com` and `sub = repo:mituller@203721/accessibility-checker@1490325794:environment:production`. No `StringLike` or wildcard in `sub` | FR-008, edge case (forks) |
 | I-15 | Wildcard guard | Across both stacks, every IAM statement whose action or resource contains `*` matches an entry in the ADR-0005 allowlist (kept as data in the test) | Principle VI, ADR-0005 |
 | I-16 | GitHub role permissions | Only `sts:AssumeRole` on the four `cdk-a11yaudit-*` roles; `lambda:GetAlias` and `lambda:UpdateAlias` on the `live` alias; `cloudformation:DescribeStacks` on the two stacks. Max session 1 hour | FR-008, R6 |
 | I-18 | No lookups, inputs only where needed | Synthesis makes no context lookups and writes no `cdk.context.json`. In the synthesized templates, each placeholder value appears only in these properties: `example.com` and `a11y.example.com` in the hosted zone name, certificate, custom domain, record names and the `A11Y_ALLOWED_HOSTS` variable; `Z0000000000000` in the hosted zone ID references; `alerts@example.com` only in the SNS subscription endpoint; `111111111111` only inside ARNs and the stack environment. Any other occurrence fails | spec Assumptions, CR-007 |

@@ -51,5 +51,5 @@ SSO profile).
 - **Environment:** `production`, which allows the `main` branch only.
 - **Concurrency:** group `deploy-production`, one deployment at a time, and the newest queued run wins.
 - **Credentials:** OIDC role `DEPLOY_ROLE_ARN`. Its trust is limited to
-  `repo:<owner>/<repo>:environment:production`.
+  `repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:production`.
 - **Result:** the job fails, and GitHub marks the deployment failed, when `deploy.py` exits with anything but 0.

@@ -16,6 +16,10 @@ ACCESS_STACK_NAME = "A11yAuditDeployAccess"
 EXECUTION_POLICY_NAME = "A11yAuditCfnExecution"
 GITHUB_ROLE_NAME = "A11yAuditGitHubDeploy"
 GITHUB_REPOSITORY = "mituller/accessibility-checker"
+# The repository uses GitHub's immutable OIDC subject: owner and repository carry their numeric IDs, so a renamed
+# repository, or a new one re-created under the same name, cannot match. Check with
+# `gh api repos/mituller/accessibility-checker/actions/oidc/customization/sub`.
+GITHUB_SUBJECT_REPOSITORY = "mituller@203721/accessibility-checker@1490325794"
 GITHUB_ENVIRONMENT = "production"
 GITHUB_OIDC_HOST = "token.actions.githubusercontent.com"
 BOOTSTRAP_ROLES = ("deploy", "file-publishing", "image-publishing", "lookup")
@@ -64,7 +68,7 @@ class DeployAccessStack(Stack):
                 conditions={
                     "StringEquals": {
                         f"{GITHUB_OIDC_HOST}:aud": "sts.amazonaws.com",
-                        f"{GITHUB_OIDC_HOST}:sub": f"repo:{GITHUB_REPOSITORY}:environment:{GITHUB_ENVIRONMENT}",
+                        f"{GITHUB_OIDC_HOST}:sub": f"repo:{GITHUB_SUBJECT_REPOSITORY}:environment:{GITHUB_ENVIRONMENT}",
                     }
                 },
             ),
