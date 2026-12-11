@@ -6,6 +6,9 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastmcp>=4.2,<5.0",
+    # Feature 004: the scanner (research R2) and the shared scan limit (research R6).
+    "playwright==1.66.0",
+    "boto3>=1.44",
 ]
 
 [project.scripts]
@@ -54,4 +57,7 @@ testpaths = ["tests"]
 pythonpath = ["tests", "infra", "scripts"]
 # Container tests need Docker and build the image; run them with `pytest -m container` (CI does).
 addopts = '-ra -m "not container"'
-markers = ["container: builds and runs the server's container image (needs Docker)"]
+markers = [
+    "container: builds and runs the server's container image (needs Docker)",
+    "scan: launches headless Chromium (needs `uv run playwright install --only-shell chromium`)",
+]

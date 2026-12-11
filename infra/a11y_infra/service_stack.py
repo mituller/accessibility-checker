@@ -13,6 +13,7 @@ from aws_cdk import aws_budgets as budgets
 from aws_cdk import aws_certificatemanager as acm
 from aws_cdk import aws_cloudwatch as cloudwatch
 from aws_cdk import aws_cloudwatch_actions as cw_actions
+from aws_cdk import aws_dynamodb as dynamodb
 from aws_cdk import aws_ecr_assets as ecr_assets
 from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as lambda_
@@ -29,6 +30,9 @@ SERVICE_STACK_NAME = "A11yAuditService"
 FUNCTION_NAME = "a11y-audit"
 ALIAS_NAME = "live"
 ALERT_TOPIC_NAME = "a11y-audit-alerts"
+# Feature 004 (ADR-0008): one item holding the start times of recent scans, for the shared limit.
+SCAN_LIMIT_TABLE_NAME = "a11y-audit-scan-limit"
+SCAN_LIMIT_TABLE_ENV = "A11Y_SCAN_LIMIT_TABLE"
 PROJECT_COST_FILTER = "user:project$a11y-audit"  # cost allocation tag key:value (research R8)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -56,6 +60,7 @@ class ServiceStack(Stack):
             retention=_RETENTION[limits.log_retention_days],
             removal_policy=RemovalPolicy.DESTROY,
         )
+        self.scan_limit_table = self._scan_limit_table()
         self.function, self.alias = self._function()
         self.api, self.stage = self._api()
         self.domain = self._domain()
@@ -68,13 +73,27 @@ class ServiceStack(Stack):
         CfnOutput(self, "PublicUrl", value=config.public_url)
         CfnOutput(self, "FunctionName", value=self.function.function_name)
 
+    def _scan_limit_table(self) -> dynamodb.Table:
+        # Feature 004 (ADR-0008, research R6): on-demand, with an expiry attribute so the one item cleans itself up.
+        # It holds only recent start times, so nothing is lost if it is deleted with the stack.
+        return dynamodb.Table(
+            self,
+            "ScanLimit",
+            table_name=SCAN_LIMIT_TABLE_NAME,
+            partition_key=dynamodb.Attribute(name="pk", type=dynamodb.AttributeType.STRING),
+            billing_mode=dynamodb.BillingMode.PAY_PER_REQUEST,
+            time_to_live_attribute="expires",
+            removal_policy=RemovalPolicy.DESTROY,
+        )
+
     def _function(self) -> tuple[lambda_.DockerImageFunction, lambda_.Alias]:
-        # Only what the function needs: write its own log group (Principle VI, test I-19). No managed policies.
+        # Only what the function needs: write its own log group and read and write the scan-limit item
+        # (Principle VI, tests I-19 and I-24). No managed policies.
         role = iam.Role(
             self,
             "FunctionRole",
             assumed_by=iam.ServicePrincipal("lambda.amazonaws.com"),  # pyright: ignore[reportArgumentType]
-            description="a11y-audit function: write its own logs",
+            description="a11y-audit function: write its own logs and the scan limit",
         )
         role.add_to_policy(
             iam.PolicyStatement(
@@ -82,11 +101,17 @@ class ServiceStack(Stack):
                 resources=[self.log_group.log_group_arn],
             )
         )
+        role.add_to_policy(
+            iam.PolicyStatement(
+                actions=["dynamodb:GetItem", "dynamodb:PutItem"],
+                resources=[self.scan_limit_table.table_arn],
+            )
+        )
         function = lambda_.DockerImageFunction(
             self,
             "Function",
             function_name=FUNCTION_NAME,
-            description="a11y-audit MCP server (WCAG lookup), Streamable HTTP behind API Gateway",
+            description="a11y-audit MCP server (WCAG lookup and page scans), Streamable HTTP behind API Gateway",
             code=lambda_.DockerImageCode.from_image_asset(
                 str(REPO_ROOT),
                 platform=ecr_assets.Platform.LINUX_ARM64,
@@ -101,6 +126,7 @@ class ServiceStack(Stack):
             log_group=self.log_group,
             environment={
                 "A11Y_ALLOWED_HOSTS": self.config.public_host,
+                SCAN_LIMIT_TABLE_ENV: self.scan_limit_table.table_name,
                 # A new commit changes the configuration, so every deployment publishes a new version (research R5).
                 "A11Y_VERSION": self.config.version,
             },
@@ -121,15 +147,17 @@ class ServiceStack(Stack):
             create_default_stage=False,
             disable_execute_api_endpoint=True,
         )
-        api.add_routes(
-            path="/mcp",
-            methods=[apigw.HttpMethod.ANY],
-            integration=integrations.HttpLambdaIntegration(
-                "Lambda",
-                self.alias,  # pyright: ignore[reportArgumentType]
-                timeout=Duration.seconds(self.limits.integration_timeout_s),
-            ),
+        integration = integrations.HttpLambdaIntegration(
+            "Lambda",
+            self.alias,  # pyright: ignore[reportArgumentType]
+            timeout=Duration.seconds(self.limits.integration_timeout_s),
         )
+        api.add_routes(path="/mcp", methods=[apigw.HttpMethod.ANY], integration=integration)
+        # Feature 004: the scanner page, served by the same function version (ADR-0006). GET only; every other path
+        # and method still gets API Gateway's 404.
+        api.add_routes(path="/", methods=[apigw.HttpMethod.GET], integration=integration)
+        # Tells crawlers to stay out: it's a demo, and crawled `/?url=` links would use up the shared scan limits.
+        api.add_routes(path="/robots.txt", methods=[apigw.HttpMethod.GET], integration=integration)
         stage = apigw.HttpStage(
             self,
             "Stage",

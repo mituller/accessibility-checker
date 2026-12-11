@@ -1,4 +1,5 @@
-"""The server's container image (plan Test Plan K-01 to K-06; research R10). Needs Docker: `pytest -m container`."""
+"""The server's container image (feature 002 K-01 to K-06; feature 004 K-07 to K-09, T057). Needs Docker:
+`pytest -m container`."""
 
 import json
 import shutil
@@ -8,6 +9,7 @@ import uuid
 from collections.abc import Iterator
 from pathlib import Path
 
+import httpx2
 import pytest
 
 from http_server import call_tool_request, free_port, post
@@ -111,3 +113,47 @@ def test_k06_startup_log_line(container: tuple[str, str]) -> None:
     assert len(startup) == 1
     assert startup[0]["wcag_version"] == "2.2"
     assert len(startup[0]["data_sha256"]) == 64
+
+
+# --- Feature 004: the scanner and its page (T057) ----------------------------------------------------------------
+
+
+def lambda_like_run(image: str, *args: str, env: tuple[str, ...] = ()) -> subprocess.CompletedProcess[str]:
+    """`docker run` as Lambda runs the image: read-only root filesystem, writable /tmp only."""
+    env_args = [part for pair in (("-e", e) for e in env) for part in pair]
+    return docker(
+        "run", "--rm", "--platform", "linux/arm64", "--read-only", "--tmpfs", "/tmp", *env_args, image, *args,
+        check=False, timeout=300,
+    )  # fmt: skip
+
+
+def test_k07_self_test_scans_with_the_real_browser(image: str) -> None:
+    result = lambda_like_run(image, "a11y-audit", "--self-test")
+    assert result.returncode == 0, result.stdout[-4000:] + result.stderr[-4000:]
+    events = [json.loads(line) for line in result.stderr.splitlines() if '"event": "self_test"' in line]
+    assert len(events) == 1
+    assert events[0]["passed"] is True
+    assert "image-alt" in events[0]["violations"]
+
+
+def test_k08_serves_the_scan_page(container: tuple[str, str]) -> None:
+    url, _ = container
+    response = httpx2.get(f"{url}/", headers={"Host": PUBLIC_HOST}, timeout=10)
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "Scan a web page for WCAG failures" in response.text
+    assert "script-src 'sha256-" in response.headers["content-security-policy"]
+
+
+def test_k08_lists_both_tools(container: tuple[str, str]) -> None:
+    url, _ = container
+    response = post(url, {"jsonrpc": "2.0", "id": 3, "method": "tools/list"}, host=PUBLIC_HOST)
+    assert response.status_code == 200
+    assert sorted(tool["name"] for tool in response.json()["result"]["tools"]) == ["get_criterion", "scan_page"]
+
+
+def test_k09_refuses_loopback_scans_on_lambda(image: str) -> None:
+    on_lambda = ("AWS_LAMBDA_FUNCTION_NAME=a11y-audit",)
+    result = lambda_like_run(image, "a11y-audit", "--transport", "http", "--allow-loopback-scans", env=on_lambda)
+    assert result.returncode == 2
+    assert "--allow-loopback-scans" in result.stderr

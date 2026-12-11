@@ -1,0 +1,1677 @@
+[
+  {
+    "id": "accesskeys",
+    "enabled": true,
+    "tags": [
+      "cat.keyboard",
+      "best-practice"
+    ],
+    "help": "accesskey attribute value should be unique",
+    "description": "Ensure every accesskey attribute value is unique",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/accesskeys?application=axeAPI"
+  },
+  {
+    "id": "area-alt",
+    "enabled": true,
+    "tags": [
+      "cat.text-alternatives",
+      "wcag2a",
+      "wcag244",
+      "wcag412",
+      "section508",
+      "section508.22.a",
+      "TTv5",
+      "TT6.a",
+      "EN-301-549",
+      "EN-9.2.4.4",
+      "EN-9.4.1.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-1.1.2"
+    ],
+    "help": "Active <area> elements must have alternative text",
+    "description": "Ensure <area> elements of image maps have alternative text",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/area-alt?application=axeAPI"
+  },
+  {
+    "id": "aria-allowed-attr",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-7.1.1"
+    ],
+    "help": "Elements must only use supported ARIA attributes",
+    "description": "Ensure an element's role supports its ARIA attributes",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-allowed-attr?application=axeAPI"
+  },
+  {
+    "id": "aria-allowed-role",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "best-practice"
+    ],
+    "help": "ARIA role should be appropriate for the element",
+    "description": "Ensure role attribute has an appropriate value for the element",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-allowed-role?application=axeAPI"
+  },
+  {
+    "id": "aria-braille-equivalent",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.4.1.2"
+    ],
+    "help": "aria-braille attributes must have a non-braille equivalent",
+    "description": "Ensure aria-braillelabel and aria-brailleroledescription have a non-braille equivalent",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-braille-equivalent?application=axeAPI"
+  },
+  {
+    "id": "aria-command-name",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "TTv5",
+      "TT6.a",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-11.9.1"
+    ],
+    "help": "ARIA commands must have an accessible name",
+    "description": "Ensure every ARIA button, link and menuitem has an accessible name",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-command-name?application=axeAPI"
+  },
+  {
+    "id": "aria-conditional-attr",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-7.1.1"
+    ],
+    "help": "ARIA attributes must be used as specified for the element's role",
+    "description": "Ensure ARIA attributes are used as described in the specification of the element's role",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-conditional-attr?application=axeAPI"
+  },
+  {
+    "id": "aria-deprecated-role",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-7.1.1"
+    ],
+    "help": "Deprecated ARIA roles must not be used",
+    "description": "Ensure elements do not use deprecated roles",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-deprecated-role?application=axeAPI"
+  },
+  {
+    "id": "aria-dialog-name",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "best-practice"
+    ],
+    "help": "ARIA dialog and alertdialog nodes should have an accessible name",
+    "description": "Ensure every ARIA dialog and alertdialog node has an accessible name",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-dialog-name?application=axeAPI"
+  },
+  {
+    "id": "aria-hidden-body",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag131",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.1.3.1",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-10.8.1"
+    ],
+    "help": "aria-hidden=\"true\" must not be present on the document body",
+    "description": "Ensure aria-hidden=\"true\" is not present on the document body.",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-hidden-body?application=axeAPI"
+  },
+  {
+    "id": "aria-hidden-focus",
+    "enabled": true,
+    "tags": [
+      "cat.name-role-value",
+      "wcag2a",
+      "wcag412",
+      "TTv5",
+      "TT6.a",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-10.8.1"
+    ],
+    "help": "ARIA hidden element must not be focusable or contain focusable elements",
+    "description": "Ensure aria-hidden elements are not focusable nor contain focusable elements",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-hidden-focus?application=axeAPI"
+  },
+  {
+    "id": "aria-input-field-name",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "TTv5",
+      "TT5.c",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-11.1.1"
+    ],
+    "help": "ARIA input fields must have an accessible name",
+    "description": "Ensure every ARIA input field has an accessible name",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-input-field-name?application=axeAPI"
+  },
+  {
+    "id": "aria-meter-name",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag111",
+      "EN-301-549",
+      "EN-9.1.1.1",
+      "RGAAv4",
+      "RGAA-11.1.1"
+    ],
+    "help": "ARIA meter nodes must have an accessible name",
+    "description": "Ensure every ARIA meter node has an accessible name",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-meter-name?application=axeAPI"
+  },
+  {
+    "id": "aria-progressbar-name",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag111",
+      "EN-301-549",
+      "EN-9.1.1.1",
+      "RGAAv4",
+      "RGAA-11.1.1"
+    ],
+    "help": "ARIA progressbar nodes must have an accessible name",
+    "description": "Ensure every ARIA progressbar node has an accessible name",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-progressbar-name?application=axeAPI"
+  },
+  {
+    "id": "aria-prohibited-attr",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-7.1.1"
+    ],
+    "help": "Elements must only use permitted ARIA attributes",
+    "description": "Ensure ARIA attributes are not prohibited for an element's role",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=axeAPI"
+  },
+  {
+    "id": "aria-required-attr",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-7.1.1"
+    ],
+    "help": "Required ARIA attributes must be provided",
+    "description": "Ensure elements with ARIA roles have all required ARIA attributes",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-required-attr?application=axeAPI"
+  },
+  {
+    "id": "aria-required-children",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag131",
+      "EN-301-549",
+      "EN-9.1.3.1",
+      "RGAAv4",
+      "RGAA-9.3.1"
+    ],
+    "help": "Certain ARIA roles must contain particular children",
+    "description": "Ensure elements with an ARIA role that require child roles contain them",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-required-children?application=axeAPI"
+  },
+  {
+    "id": "aria-required-parent",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag131",
+      "EN-301-549",
+      "EN-9.1.3.1",
+      "RGAAv4",
+      "RGAA-9.3.1"
+    ],
+    "help": "Certain ARIA roles must be contained by particular parents",
+    "description": "Ensure elements with an ARIA role that require parent roles are contained by them",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-required-parent?application=axeAPI"
+  },
+  {
+    "id": "aria-roledescription",
+    "enabled": false,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "deprecated"
+    ],
+    "help": "aria-roledescription must be on elements with a semantic role",
+    "description": "Ensure aria-roledescription is only used on elements with an implicit or explicit role",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-roledescription?application=axeAPI"
+  },
+  {
+    "id": "aria-roles",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-7.1.1"
+    ],
+    "help": "ARIA roles used must conform to valid values",
+    "description": "Ensure all elements with a role attribute use a valid value",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-roles?application=axeAPI"
+  },
+  {
+    "id": "aria-tab-name",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "TTv5",
+      "TT5.c",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-7.1.1"
+    ],
+    "help": "ARIA tab nodes must have an accessible name",
+    "description": "Ensure every ARIA tab node has an accessible name",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-tab-name?application=axeAPI"
+  },
+  {
+    "id": "aria-text",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "best-practice"
+    ],
+    "help": "\"role=text\" should have no focusable descendants",
+    "description": "Ensure role=\"text\" is used on elements with no focusable descendants",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-text?application=axeAPI"
+  },
+  {
+    "id": "aria-toggle-field-name",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "TTv5",
+      "TT5.c",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-7.1.1"
+    ],
+    "help": "ARIA toggle fields must have an accessible name",
+    "description": "Ensure every ARIA toggle field has an accessible name",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-toggle-field-name?application=axeAPI"
+  },
+  {
+    "id": "aria-tooltip-name",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.4.1.2"
+    ],
+    "help": "ARIA tooltip nodes must have an accessible name",
+    "description": "Ensure every ARIA tooltip node has an accessible name",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-tooltip-name?application=axeAPI"
+  },
+  {
+    "id": "aria-treeitem-name",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "best-practice"
+    ],
+    "help": "ARIA treeitem nodes should have an accessible name",
+    "description": "Ensure every ARIA treeitem node has an accessible name",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-treeitem-name?application=axeAPI"
+  },
+  {
+    "id": "aria-valid-attr",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-7.1.1"
+    ],
+    "help": "ARIA attributes must conform to valid names",
+    "description": "Ensure attributes that begin with aria- are valid ARIA attributes",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr?application=axeAPI"
+  },
+  {
+    "id": "aria-valid-attr-value",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "wcag2a",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-7.1.1"
+    ],
+    "help": "ARIA attributes must conform to valid values",
+    "description": "Ensure all ARIA attributes have valid values",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=axeAPI"
+  },
+  {
+    "id": "audio-caption",
+    "enabled": false,
+    "tags": [
+      "cat.time-and-media",
+      "wcag2a",
+      "wcag121",
+      "EN-301-549",
+      "EN-9.1.2.1",
+      "section508",
+      "section508.22.a",
+      "deprecated"
+    ],
+    "help": "<audio> elements must have a captions track",
+    "description": "Ensure <audio> elements have captions",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/audio-caption?application=axeAPI"
+  },
+  {
+    "id": "autocomplete-valid",
+    "enabled": true,
+    "tags": [
+      "cat.forms",
+      "wcag21aa",
+      "wcag135",
+      "EN-301-549",
+      "EN-9.1.3.5",
+      "ACT",
+      "RGAAv4",
+      "RGAA-11.13.1"
+    ],
+    "help": "autocomplete attribute must be used correctly",
+    "description": "Ensure the autocomplete attribute is correct and suitable for the form field",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/autocomplete-valid?application=axeAPI"
+  },
+  {
+    "id": "avoid-inline-spacing",
+    "enabled": true,
+    "tags": [
+      "cat.structure",
+      "wcag21aa",
+      "wcag1412",
+      "EN-301-549",
+      "EN-9.1.4.12",
+      "ACT"
+    ],
+    "help": "Inline text spacing must be adjustable with custom stylesheets",
+    "description": "Ensure that text spacing set through style attributes can be adjusted with custom stylesheets",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/avoid-inline-spacing?application=axeAPI"
+  },
+  {
+    "id": "blink",
+    "enabled": true,
+    "tags": [
+      "cat.time-and-media",
+      "wcag2a",
+      "wcag222",
+      "section508",
+      "section508.22.j",
+      "TTv5",
+      "TT2.b",
+      "EN-301-549",
+      "EN-9.2.2.2",
+      "RGAAv4",
+      "RGAA-13.8.1"
+    ],
+    "help": "<blink> elements are deprecated and must not be used",
+    "description": "Ensure <blink> elements are not used",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/blink?application=axeAPI"
+  },
+  {
+    "id": "button-name",
+    "enabled": true,
+    "tags": [
+      "cat.name-role-value",
+      "wcag2a",
+      "wcag412",
+      "section508",
+      "section508.22.a",
+      "TTv5",
+      "TT6.a",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-11.9.1"
+    ],
+    "help": "Buttons must have discernible text",
+    "description": "Ensure buttons have discernible text",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=axeAPI"
+  },
+  {
+    "id": "bypass",
+    "enabled": true,
+    "tags": [
+      "cat.keyboard",
+      "wcag2a",
+      "wcag241",
+      "section508",
+      "section508.22.o",
+      "TTv5",
+      "TT9.a",
+      "EN-301-549",
+      "EN-9.2.4.1",
+      "RGAAv4",
+      "RGAA-12.7.1"
+    ],
+    "help": "Page must have means to bypass repeated blocks",
+    "description": "Ensure each page has at least one mechanism for a user to bypass navigation and jump straight to the content",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/bypass?application=axeAPI"
+  },
+  {
+    "id": "color-contrast",
+    "enabled": true,
+    "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+    ],
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI"
+  },
+  {
+    "id": "color-contrast-enhanced",
+    "enabled": false,
+    "tags": [
+      "cat.color",
+      "wcag2aaa",
+      "wcag146",
+      "ACT"
+    ],
+    "help": "Elements must meet enhanced color contrast ratio thresholds",
+    "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AAA enhanced contrast ratio thresholds",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast-enhanced?application=axeAPI"
+  },
+  {
+    "id": "css-orientation-lock",
+    "enabled": true,
+    "tags": [
+      "cat.structure",
+      "wcag134",
+      "wcag21aa",
+      "EN-301-549",
+      "EN-9.1.3.4",
+      "RGAAv4",
+      "RGAA-13.9.1",
+      "experimental"
+    ],
+    "help": "CSS Media queries must not lock display orientation",
+    "description": "Ensure content is not locked to any specific display orientation, and the content is operable in all display orientations",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/css-orientation-lock?application=axeAPI"
+  },
+  {
+    "id": "definition-list",
+    "enabled": true,
+    "tags": [
+      "cat.structure",
+      "wcag2a",
+      "wcag131",
+      "EN-301-549",
+      "EN-9.1.3.1",
+      "RGAAv4",
+      "RGAA-9.3.3"
+    ],
+    "help": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements",
+    "description": "Ensure <dl> elements are structured correctly",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/definition-list?application=axeAPI"
+  },
+  {
+    "id": "dlitem",
+    "enabled": true,
+    "tags": [
+      "cat.structure",
+      "wcag2a",
+      "wcag131",
+      "EN-301-549",
+      "EN-9.1.3.1",
+      "RGAAv4",
+      "RGAA-9.3.3"
+    ],
+    "help": "<dt> and <dd> elements must be contained by a <dl>",
+    "description": "Ensure <dt> and <dd> elements are contained by a <dl>",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/dlitem?application=axeAPI"
+  },
+  {
+    "id": "document-title",
+    "enabled": true,
+    "tags": [
+      "cat.text-alternatives",
+      "wcag2a",
+      "wcag242",
+      "TTv5",
+      "TT12.a",
+      "EN-301-549",
+      "EN-9.2.4.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-8.5.1"
+    ],
+    "help": "Documents must have <title> element to aid in navigation",
+    "description": "Ensure each HTML document contains a non-empty <title> element",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/document-title?application=axeAPI"
+  },
+  {
+    "id": "duplicate-id",
+    "enabled": false,
+    "tags": [
+      "cat.parsing",
+      "wcag2a-obsolete",
+      "wcag411",
+      "deprecated"
+    ],
+    "help": "id attribute value must be unique",
+    "description": "Ensure every id attribute value is unique",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/duplicate-id?application=axeAPI"
+  },
+  {
+    "id": "duplicate-id-active",
+    "enabled": false,
+    "tags": [
+      "cat.parsing",
+      "wcag2a-obsolete",
+      "wcag411",
+      "deprecated"
+    ],
+    "help": "IDs of active elements must be unique",
+    "description": "Ensure every id attribute value of active elements is unique",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/duplicate-id-active?application=axeAPI"
+  },
+  {
+    "id": "duplicate-id-aria",
+    "enabled": true,
+    "tags": [
+      "cat.parsing",
+      "wcag2a",
+      "wcag412",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-8.2.1"
+    ],
+    "help": "IDs used in ARIA and labels must be unique",
+    "description": "Ensure every id attribute value used in ARIA and in labels is unique",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/duplicate-id-aria?application=axeAPI"
+  },
+  {
+    "id": "empty-heading",
+    "enabled": true,
+    "tags": [
+      "cat.name-role-value",
+      "best-practice"
+    ],
+    "help": "Headings should not be empty",
+    "description": "Ensure headings have discernible text",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/empty-heading?application=axeAPI"
+  },
+  {
+    "id": "empty-table-header",
+    "enabled": true,
+    "tags": [
+      "cat.name-role-value",
+      "best-practice"
+    ],
+    "help": "Table header text should not be empty",
+    "description": "Ensure table headers have discernible text",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/empty-table-header?application=axeAPI"
+  },
+  {
+    "id": "focus-order-semantics",
+    "enabled": true,
+    "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-12.8.1",
+      "experimental"
+    ],
+    "help": "Elements in the focus order should have an appropriate role",
+    "description": "Ensure elements in the focus order have a role appropriate for interactive content",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/focus-order-semantics?application=axeAPI"
+  },
+  {
+    "id": "form-field-multiple-labels",
+    "enabled": true,
+    "tags": [
+      "cat.forms",
+      "wcag2a",
+      "wcag332",
+      "TTv5",
+      "TT5.c",
+      "EN-301-549",
+      "EN-9.3.3.2",
+      "RGAAv4",
+      "RGAA-11.2.1"
+    ],
+    "help": "Form field must not have multiple label elements",
+    "description": "Ensure form field does not have multiple label elements",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/form-field-multiple-labels?application=axeAPI"
+  },
+  {
+    "id": "frame-focusable-content",
+    "enabled": true,
+    "tags": [
+      "cat.keyboard",
+      "wcag2a",
+      "wcag211",
+      "TTv5",
+      "TT4.a",
+      "EN-301-549",
+      "EN-9.2.1.1",
+      "RGAAv4",
+      "RGAA-7.3.2"
+    ],
+    "help": "Frames with focusable content must not have tabindex=-1",
+    "description": "Ensure <frame> and <iframe> elements with focusable content do not have tabindex=-1",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/frame-focusable-content?application=axeAPI"
+  },
+  {
+    "id": "frame-tested",
+    "enabled": true,
+    "tags": [
+      "cat.structure",
+      "best-practice",
+      "review-item"
+    ],
+    "help": "Frames should be tested with axe-core",
+    "description": "Ensure <iframe> and <frame> elements contain the axe-core script",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/frame-tested?application=axeAPI"
+  },
+  {
+    "id": "frame-title",
+    "enabled": true,
+    "tags": [
+      "cat.text-alternatives",
+      "wcag2a",
+      "wcag412",
+      "section508",
+      "section508.22.i",
+      "TTv5",
+      "TT12.d",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-2.1.1"
+    ],
+    "help": "Frames must have an accessible name",
+    "description": "Ensure <iframe> and <frame> elements have an accessible name",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/frame-title?application=axeAPI"
+  },
+  {
+    "id": "frame-title-unique",
+    "enabled": true,
+    "tags": [
+      "cat.text-alternatives",
+      "wcag2a",
+      "wcag412",
+      "TTv5",
+      "TT12.d",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-2.2.1"
+    ],
+    "help": "Frames must have a unique title attribute",
+    "description": "Ensure <iframe> and <frame> elements contain a unique title attribute",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/frame-title-unique?application=axeAPI"
+  },
+  {
+    "id": "heading-order",
+    "enabled": true,
+    "tags": [
+      "cat.semantics",
+      "best-practice"
+    ],
+    "help": "Heading levels should only increase by one",
+    "description": "Ensure the order of headings is semantically correct",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=axeAPI"
+  },
+  {
+    "id": "hidden-content",
+    "enabled": true,
+    "tags": [
+      "cat.structure",
+      "best-practice",
+      "experimental",
+      "review-item"
+    ],
+    "help": "Hidden content on the page should be analyzed",
+    "description": "Inform users about hidden content.",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/hidden-content?application=axeAPI"
+  },
+  {
+    "id": "html-has-lang",
+    "enabled": true,
+    "tags": [
+      "cat.language",
+      "wcag2a",
+      "wcag311",
+      "TTv5",
+      "TT11.a",
+      "EN-301-549",
+      "EN-9.3.1.1",
+      "ACT",
+      "RGAAv4",
+      "RGAA-8.3.1"
+    ],
+    "help": "<html> element must have a lang attribute",
+    "description": "Ensure every HTML document has a lang attribute",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/html-has-lang?application=axeAPI"
+  },
+  {
+    "id": "html-lang-valid",
+    "enabled": true,
+    "tags": [
+      "cat.language",
+      "wcag2a",
+      "wcag311",
+      "TTv5",
+      "TT11.a",
+      "EN-301-549",
+      "EN-9.3.1.1",
+      "ACT",
+      "RGAAv4",
+      "RGAA-8.4.1"
+    ],
+    "help": "<html> element must have a valid value for the lang attribute",
+    "description": "Ensure the lang attribute of the <html> element has a valid value",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/html-lang-valid?application=axeAPI"
+  },
+  {
+    "id": "html-xml-lang-mismatch",
+    "enabled": true,
+    "tags": [
+      "cat.language",
+      "wcag2a",
+      "wcag311",
+      "EN-301-549",
+      "EN-9.3.1.1",
+      "ACT",
+      "RGAAv4",
+      "RGAA-8.3.1"
+    ],
+    "help": "HTML elements with lang and xml:lang must have the same base language",
+    "description": "Ensure that HTML elements with both valid lang and xml:lang attributes agree on the base language of the page",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/html-xml-lang-mismatch?application=axeAPI"
+  },
+  {
+    "id": "identical-links-same-purpose",
+    "enabled": false,
+    "tags": [
+      "cat.semantics",
+      "wcag2aaa",
+      "wcag249"
+    ],
+    "help": "Links with the same name must have a similar purpose",
+    "description": "Ensure that links with the same accessible name serve a similar purpose",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/identical-links-same-purpose?application=axeAPI"
+  },
+  {
+    "id": "image-alt",
+    "enabled": true,
+    "tags": [
+      "cat.text-alternatives",
+      "wcag2a",
+      "wcag111",
+      "section508",
+      "section508.22.a",
+      "TTv5",
+      "TT7.a",
+      "TT7.b",
+      "EN-301-549",
+      "EN-9.1.1.1",
+      "ACT",
+      "RGAAv4",
+      "RGAA-1.1.1"
+    ],
+    "help": "Images must have alternative text",
+    "description": "Ensure <img> elements have alternative text or a role of none or presentation",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=axeAPI"
+  },
+  {
+    "id": "image-redundant-alt",
+    "enabled": true,
+    "tags": [
+      "cat.text-alternatives",
+      "best-practice"
+    ],
+    "help": "Alternative text of images should not be repeated as text",
+    "description": "Ensure image alternative is not repeated as text",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/image-redundant-alt?application=axeAPI"
+  },
+  {
+    "id": "input-button-name",
+    "enabled": true,
+    "tags": [
+      "cat.name-role-value",
+      "wcag2a",
+      "wcag412",
+      "section508",
+      "section508.22.a",
+      "TTv5",
+      "TT5.c",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-11.9.1"
+    ],
+    "help": "Input buttons must have discernible text",
+    "description": "Ensure input buttons have discernible text",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/input-button-name?application=axeAPI"
+  },
+  {
+    "id": "input-image-alt",
+    "enabled": true,
+    "tags": [
+      "cat.text-alternatives",
+      "wcag2a",
+      "wcag111",
+      "wcag412",
+      "section508",
+      "section508.22.a",
+      "TTv5",
+      "TT7.a",
+      "EN-301-549",
+      "EN-9.1.1.1",
+      "EN-9.4.1.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-1.1.3"
+    ],
+    "help": "Image buttons must have alternative text",
+    "description": "Ensure <input type=\"image\"> elements have alternative text",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/input-image-alt?application=axeAPI"
+  },
+  {
+    "id": "label",
+    "enabled": true,
+    "tags": [
+      "cat.forms",
+      "wcag2a",
+      "wcag412",
+      "section508",
+      "section508.22.n",
+      "TTv5",
+      "TT5.c",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-11.1.1"
+    ],
+    "help": "Form elements must have labels",
+    "description": "Ensure every form element has a label",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/label?application=axeAPI"
+  },
+  {
+    "id": "label-content-name-mismatch",
+    "enabled": true,
+    "tags": [
+      "cat.semantics",
+      "wcag21a",
+      "wcag253",
+      "EN-301-549",
+      "EN-9.2.5.3",
+      "RGAAv4",
+      "RGAA-6.1.5"
+    ],
+    "help": "Elements must have their visible text as part of their accessible name",
+    "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=axeAPI"
+  },
+  {
+    "id": "label-title-only",
+    "enabled": true,
+    "tags": [
+      "cat.forms",
+      "best-practice"
+    ],
+    "help": "Form elements should have a visible label",
+    "description": "Ensure that every form element has a visible label and is not solely labeled using hidden labels, or the title or aria-describedby attributes",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/label-title-only?application=axeAPI"
+  },
+  {
+    "id": "landmark-banner-is-top-level",
+    "enabled": true,
+    "tags": [
+      "cat.semantics",
+      "best-practice"
+    ],
+    "help": "Banner landmark should not be contained in another landmark",
+    "description": "Ensure the banner landmark is at top level",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/landmark-banner-is-top-level?application=axeAPI"
+  },
+  {
+    "id": "landmark-complementary-is-top-level",
+    "enabled": false,
+    "tags": [
+      "cat.semantics",
+      "best-practice",
+      "deprecated"
+    ],
+    "help": "Aside should not be contained in another landmark",
+    "description": "Ensure the complementary landmark or aside is at top level",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/landmark-complementary-is-top-level?application=axeAPI"
+  },
+  {
+    "id": "landmark-contentinfo-is-top-level",
+    "enabled": true,
+    "tags": [
+      "cat.semantics",
+      "best-practice"
+    ],
+    "help": "Contentinfo landmark should not be contained in another landmark",
+    "description": "Ensure the contentinfo landmark is at top level",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/landmark-contentinfo-is-top-level?application=axeAPI"
+  },
+  {
+    "id": "landmark-main-is-top-level",
+    "enabled": true,
+    "tags": [
+      "cat.semantics",
+      "best-practice"
+    ],
+    "help": "Main landmark should not be contained in another landmark",
+    "description": "Ensure the main landmark is at top level",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/landmark-main-is-top-level?application=axeAPI"
+  },
+  {
+    "id": "landmark-no-duplicate-banner",
+    "enabled": true,
+    "tags": [
+      "cat.semantics",
+      "best-practice"
+    ],
+    "help": "Document should not have more than one banner landmark",
+    "description": "Ensure the document has at most one banner landmark",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/landmark-no-duplicate-banner?application=axeAPI"
+  },
+  {
+    "id": "landmark-no-duplicate-contentinfo",
+    "enabled": true,
+    "tags": [
+      "cat.semantics",
+      "best-practice"
+    ],
+    "help": "Document should not have more than one contentinfo landmark",
+    "description": "Ensure the document has at most one contentinfo landmark",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/landmark-no-duplicate-contentinfo?application=axeAPI"
+  },
+  {
+    "id": "landmark-no-duplicate-main",
+    "enabled": true,
+    "tags": [
+      "cat.semantics",
+      "best-practice"
+    ],
+    "help": "Document should not have more than one main landmark",
+    "description": "Ensure the document has at most one main landmark",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/landmark-no-duplicate-main?application=axeAPI"
+  },
+  {
+    "id": "landmark-one-main",
+    "enabled": true,
+    "tags": [
+      "cat.semantics",
+      "best-practice"
+    ],
+    "help": "Document should have one main landmark",
+    "description": "Ensure the document has a main landmark",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/landmark-one-main?application=axeAPI"
+  },
+  {
+    "id": "landmark-unique",
+    "enabled": true,
+    "tags": [
+      "cat.semantics",
+      "best-practice"
+    ],
+    "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+    "description": "Ensure landmarks are unique",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/landmark-unique?application=axeAPI"
+  },
+  {
+    "id": "link-in-text-block",
+    "enabled": true,
+    "tags": [
+      "cat.color",
+      "wcag2a",
+      "wcag141",
+      "TTv5",
+      "TT13.a",
+      "EN-301-549",
+      "EN-9.1.4.1",
+      "RGAAv4",
+      "RGAA-10.6.1"
+    ],
+    "help": "Links must be distinguishable without relying on color",
+    "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=axeAPI"
+  },
+  {
+    "id": "link-name",
+    "enabled": true,
+    "tags": [
+      "cat.name-role-value",
+      "wcag2a",
+      "wcag244",
+      "wcag412",
+      "section508",
+      "section508.22.a",
+      "TTv5",
+      "TT6.a",
+      "EN-301-549",
+      "EN-9.2.4.4",
+      "EN-9.4.1.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-6.2.1"
+    ],
+    "help": "Links must have discernible text",
+    "description": "Ensure links have discernible text",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=axeAPI"
+  },
+  {
+    "id": "list",
+    "enabled": true,
+    "tags": [
+      "cat.structure",
+      "wcag2a",
+      "wcag131",
+      "EN-301-549",
+      "EN-9.1.3.1",
+      "RGAAv4",
+      "RGAA-9.3.1"
+    ],
+    "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+    "description": "Ensure that lists are structured correctly",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/list?application=axeAPI"
+  },
+  {
+    "id": "listitem",
+    "enabled": true,
+    "tags": [
+      "cat.structure",
+      "wcag2a",
+      "wcag131",
+      "EN-301-549",
+      "EN-9.1.3.1",
+      "RGAAv4",
+      "RGAA-9.3.1"
+    ],
+    "help": "<li> elements must be contained in a <ul> or <ol>",
+    "description": "Ensure <li> elements are used semantically",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/listitem?application=axeAPI"
+  },
+  {
+    "id": "marquee",
+    "enabled": true,
+    "tags": [
+      "cat.parsing",
+      "wcag2a",
+      "wcag222",
+      "TTv5",
+      "TT2.b",
+      "EN-301-549",
+      "EN-9.2.2.2",
+      "RGAAv4",
+      "RGAA-13.8.1"
+    ],
+    "help": "<marquee> elements are deprecated and must not be used",
+    "description": "Ensure <marquee> elements are not used",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/marquee?application=axeAPI"
+  },
+  {
+    "id": "meta-refresh",
+    "enabled": true,
+    "tags": [
+      "cat.time-and-media",
+      "wcag2a",
+      "wcag221",
+      "TTv5",
+      "TT8.a",
+      "EN-301-549",
+      "EN-9.2.2.1",
+      "RGAAv4",
+      "RGAA-13.1.2"
+    ],
+    "help": "Delayed refresh under 20 hours must not be used",
+    "description": "Ensure <meta http-equiv=\"refresh\"> is not used for delayed refresh",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/meta-refresh?application=axeAPI"
+  },
+  {
+    "id": "meta-refresh-no-exceptions",
+    "enabled": false,
+    "tags": [
+      "cat.time-and-media",
+      "wcag2aaa",
+      "wcag224",
+      "wcag325"
+    ],
+    "help": "Delayed refresh must not be used",
+    "description": "Ensure <meta http-equiv=\"refresh\"> is not used for delayed refresh",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/meta-refresh-no-exceptions?application=axeAPI"
+  },
+  {
+    "id": "meta-viewport",
+    "enabled": true,
+    "tags": [
+      "cat.sensory-and-visual-cues",
+      "wcag2aa",
+      "wcag144",
+      "EN-301-549",
+      "EN-9.1.4.4",
+      "ACT",
+      "RGAAv4",
+      "RGAA-10.4.2"
+    ],
+    "help": "Zooming and scaling must not be disabled",
+    "description": "Ensure <meta name=\"viewport\"> does not disable text scaling and zooming",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/meta-viewport?application=axeAPI"
+  },
+  {
+    "id": "meta-viewport-large",
+    "enabled": true,
+    "tags": [
+      "cat.sensory-and-visual-cues",
+      "best-practice"
+    ],
+    "help": "Users should be able to zoom and scale the text up to 500%",
+    "description": "Ensure <meta name=\"viewport\"> can scale a significant amount",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/meta-viewport-large?application=axeAPI"
+  },
+  {
+    "id": "nested-interactive",
+    "enabled": true,
+    "tags": [
+      "cat.keyboard",
+      "wcag2a",
+      "wcag412",
+      "TTv5",
+      "TT6.a",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "RGAAv4",
+      "RGAA-7.1.1"
+    ],
+    "help": "Interactive controls must not be nested",
+    "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/nested-interactive?application=axeAPI"
+  },
+  {
+    "id": "no-autoplay-audio",
+    "enabled": true,
+    "tags": [
+      "cat.time-and-media",
+      "wcag2a",
+      "wcag142",
+      "TTv5",
+      "TT2.a",
+      "EN-301-549",
+      "EN-9.1.4.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-4.10.1"
+    ],
+    "help": "<video> or <audio> elements must not play automatically",
+    "description": "Ensure <video> or <audio> elements do not autoplay audio for more than 3 seconds without a control mechanism to stop or mute the audio",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/no-autoplay-audio?application=axeAPI"
+  },
+  {
+    "id": "object-alt",
+    "enabled": true,
+    "tags": [
+      "cat.text-alternatives",
+      "wcag2a",
+      "wcag111",
+      "section508",
+      "section508.22.a",
+      "EN-301-549",
+      "EN-9.1.1.1",
+      "RGAAv4",
+      "RGAA-1.1.6"
+    ],
+    "help": "<object> elements must have alternative text",
+    "description": "Ensure <object> elements have alternative text",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/object-alt?application=axeAPI"
+  },
+  {
+    "id": "p-as-heading",
+    "enabled": true,
+    "tags": [
+      "cat.semantics",
+      "wcag2a",
+      "wcag131",
+      "EN-301-549",
+      "EN-9.1.3.1",
+      "RGAAv4",
+      "RGAA-9.1.3",
+      "experimental"
+    ],
+    "help": "Styled <p> elements must not be used as headings",
+    "description": "Ensure bold, italic text and font-size is not used to style <p> elements as a heading",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/p-as-heading?application=axeAPI"
+  },
+  {
+    "id": "page-has-heading-one",
+    "enabled": true,
+    "tags": [
+      "cat.semantics",
+      "best-practice"
+    ],
+    "help": "Page should contain a level-one heading",
+    "description": "Ensure that the page, or at least one of its frames contains a level-one heading",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/page-has-heading-one?application=axeAPI"
+  },
+  {
+    "id": "presentation-role-conflict",
+    "enabled": true,
+    "tags": [
+      "cat.aria",
+      "best-practice",
+      "ACT"
+    ],
+    "help": "Elements marked as presentational should be consistently ignored",
+    "description": "Ensure elements marked as presentational do not have global ARIA or tabindex so that all screen readers ignore them",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/presentation-role-conflict?application=axeAPI"
+  },
+  {
+    "id": "region",
+    "enabled": true,
+    "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+    ],
+    "help": "All page content should be contained by landmarks",
+    "description": "Ensure all page content is contained by landmarks",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI"
+  },
+  {
+    "id": "role-img-alt",
+    "enabled": true,
+    "tags": [
+      "cat.text-alternatives",
+      "wcag2a",
+      "wcag111",
+      "section508",
+      "section508.22.a",
+      "TTv5",
+      "TT7.a",
+      "EN-301-549",
+      "EN-9.1.1.1",
+      "ACT",
+      "RGAAv4",
+      "RGAA-1.1.1"
+    ],
+    "help": "[role=\"img\"] and [role=\"image\"] elements must have alternative text",
+    "description": "Ensure [role=\"img\"] and [role=\"image\"] elements have alternative text",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/role-img-alt?application=axeAPI"
+  },
+  {
+    "id": "scope-attr-valid",
+    "enabled": true,
+    "tags": [
+      "cat.tables",
+      "best-practice"
+    ],
+    "help": "scope attribute should be used correctly",
+    "description": "Ensure the scope attribute is used correctly on tables",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/scope-attr-valid?application=axeAPI"
+  },
+  {
+    "id": "scrollable-region-focusable",
+    "enabled": true,
+    "tags": [
+      "cat.keyboard",
+      "wcag2a",
+      "wcag211",
+      "wcag213",
+      "TTv5",
+      "TT4.a",
+      "EN-301-549",
+      "EN-9.2.1.1",
+      "EN-9.2.1.3",
+      "RGAAv4",
+      "RGAA-7.3.2"
+    ],
+    "help": "Scrollable region must have keyboard access",
+    "description": "Ensure elements that have scrollable content are accessible by keyboard in Safari",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=axeAPI"
+  },
+  {
+    "id": "select-name",
+    "enabled": true,
+    "tags": [
+      "cat.forms",
+      "wcag2a",
+      "wcag412",
+      "section508",
+      "section508.22.n",
+      "TTv5",
+      "TT5.c",
+      "EN-301-549",
+      "EN-9.4.1.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-11.1.1"
+    ],
+    "help": "Select element must have an accessible name",
+    "description": "Ensure select element has an accessible name",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/select-name?application=axeAPI"
+  },
+  {
+    "id": "server-side-image-map",
+    "enabled": true,
+    "tags": [
+      "cat.text-alternatives",
+      "wcag2a",
+      "wcag211",
+      "section508",
+      "section508.22.f",
+      "TTv5",
+      "TT4.a",
+      "EN-301-549",
+      "EN-9.2.1.1",
+      "RGAAv4",
+      "RGAA-1.1.4"
+    ],
+    "help": "Server-side image maps must not be used",
+    "description": "Ensure that server-side image maps are not used",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/server-side-image-map?application=axeAPI"
+  },
+  {
+    "id": "skip-link",
+    "enabled": true,
+    "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-12.7.1"
+    ],
+    "help": "The skip-link target should exist and be focusable",
+    "description": "Ensure all skip links have a focusable target",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/skip-link?application=axeAPI"
+  },
+  {
+    "id": "summary-name",
+    "enabled": true,
+    "tags": [
+      "cat.name-role-value",
+      "wcag2a",
+      "wcag412",
+      "section508",
+      "section508.22.a",
+      "TTv5",
+      "TT6.a",
+      "EN-301-549",
+      "EN-9.4.1.2"
+    ],
+    "help": "Summary elements must have discernible text",
+    "description": "Ensure summary elements have discernible text",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/summary-name?application=axeAPI"
+  },
+  {
+    "id": "svg-img-alt",
+    "enabled": true,
+    "tags": [
+      "cat.text-alternatives",
+      "wcag2a",
+      "wcag111",
+      "section508",
+      "section508.22.a",
+      "TTv5",
+      "TT7.a",
+      "EN-301-549",
+      "EN-9.1.1.1",
+      "ACT",
+      "RGAAv4",
+      "RGAA-1.1.5"
+    ],
+    "help": "<svg> elements with an img or image role must have alternative text",
+    "description": "Ensure <svg> elements with an img, image, graphics-document or graphics-symbol role have accessible text",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/svg-img-alt?application=axeAPI"
+  },
+  {
+    "id": "tabindex",
+    "enabled": true,
+    "tags": [
+      "cat.keyboard",
+      "best-practice"
+    ],
+    "help": "Elements should not have tabindex greater than zero",
+    "description": "Ensure tabindex attribute values are not greater than 0",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/tabindex?application=axeAPI"
+  },
+  {
+    "id": "table-duplicate-name",
+    "enabled": true,
+    "tags": [
+      "cat.tables",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-5.2.1"
+    ],
+    "help": "Tables should not have the same summary and caption",
+    "description": "Ensure the <caption> element does not contain the same text as the summary attribute",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/table-duplicate-name?application=axeAPI"
+  },
+  {
+    "id": "table-fake-caption",
+    "enabled": true,
+    "tags": [
+      "cat.tables",
+      "experimental",
+      "wcag2a",
+      "wcag131",
+      "section508",
+      "section508.22.g",
+      "EN-301-549",
+      "EN-9.1.3.1",
+      "RGAAv4",
+      "RGAA-5.4.1"
+    ],
+    "help": "Data or header cells must not be used to give caption to a data table.",
+    "description": "Ensure that tables with a caption use the <caption> element.",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/table-fake-caption?application=axeAPI"
+  },
+  {
+    "id": "target-size",
+    "enabled": false,
+    "tags": [
+      "cat.sensory-and-visual-cues",
+      "wcag22aa",
+      "wcag258",
+      "EN-301-549v4",
+      "EN-9.2.5.8"
+    ],
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "description": "Ensure touch targets have sufficient size and space",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=axeAPI"
+  },
+  {
+    "id": "td-has-header",
+    "enabled": true,
+    "tags": [
+      "cat.tables",
+      "experimental",
+      "wcag2a",
+      "wcag131",
+      "section508",
+      "section508.22.g",
+      "TTv5",
+      "TT14.b",
+      "EN-301-549",
+      "EN-9.1.3.1",
+      "RGAAv4",
+      "RGAA-5.7.4"
+    ],
+    "help": "Non-empty <td> elements in larger <table> must have an associated table header",
+    "description": "Ensure that each non-empty data cell in a <table> larger than 3 by 3  has one or more table headers",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/td-has-header?application=axeAPI"
+  },
+  {
+    "id": "td-headers-attr",
+    "enabled": true,
+    "tags": [
+      "cat.tables",
+      "wcag2a",
+      "wcag131",
+      "section508",
+      "section508.22.g",
+      "TTv5",
+      "TT14.b",
+      "EN-301-549",
+      "EN-9.1.3.1",
+      "RGAAv4",
+      "RGAA-5.7.4"
+    ],
+    "help": "Table cell headers attributes must refer to other <th> elements in the same table",
+    "description": "Ensure that each cell in a table that uses the headers attribute refers only to other <th> elements in that table",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/td-headers-attr?application=axeAPI"
+  },
+  {
+    "id": "th-has-data-cells",
+    "enabled": true,
+    "tags": [
+      "cat.tables",
+      "wcag2a",
+      "wcag131",
+      "section508",
+      "section508.22.g",
+      "TTv5",
+      "TT14.b",
+      "EN-301-549",
+      "EN-9.1.3.1",
+      "RGAAv4",
+      "RGAA-5.7.1"
+    ],
+    "help": "Table headers in a data table must refer to data cells",
+    "description": "Ensure that <th> elements and elements with role=columnheader/rowheader have data cells they describe",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/th-has-data-cells?application=axeAPI"
+  },
+  {
+    "id": "valid-lang",
+    "enabled": true,
+    "tags": [
+      "cat.language",
+      "wcag2aa",
+      "wcag312",
+      "TTv5",
+      "TT11.b",
+      "EN-301-549",
+      "EN-9.3.1.2",
+      "ACT",
+      "RGAAv4",
+      "RGAA-8.8.1"
+    ],
+    "help": "lang attribute must have a valid value",
+    "description": "Ensure lang attributes have valid values",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/valid-lang?application=axeAPI"
+  },
+  {
+    "id": "video-caption",
+    "enabled": true,
+    "tags": [
+      "cat.text-alternatives",
+      "wcag2a",
+      "wcag122",
+      "section508",
+      "section508.22.a",
+      "TTv5",
+      "TT17.a",
+      "EN-301-549",
+      "EN-9.1.2.2",
+      "RGAAv4",
+      "RGAA-4.3.1"
+    ],
+    "help": "<video> elements must have captions",
+    "description": "Ensure <video> elements have captions",
+    "help_url": "https://dequeuniversity.com/rules/axe/4.14/video-caption?application=axeAPI"
+  }
+]

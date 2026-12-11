@@ -1,0 +1,10 @@
+{
+  "name": "axe-core",
+  "version": "4.14.1",
+  "source_url": "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz",
+  "homepage": "https://github.com/dequelabs/axe-core",
+  "license": "MPL-2.0",
+  "retrieved": "2026-12-11",
+  "axe_sha256": "29348999450cdf2849a8e70b7912fc2da85a849da39c0d0d5394f51d4a9ed95c",
+  "rules_sha256": "367208096138ff6e492bfe76837dd9b0856ef8767ff9c47ab5c29cf0e25deb1d"
+}

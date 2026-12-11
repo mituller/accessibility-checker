@@ -1,0 +1,19 @@
+{
+  "failures": [
+    {
+      "criterion": "1.1.1",
+      "rule": "image-alt"
+    },
+    {
+      "criterion": "1.1.1",
+      "rule": "input-image-alt"
+    },
+    {
+      "criterion": "4.1.2",
+      "rule": "input-image-alt"
+    }
+  ],
+  "needs_review": [],
+  "best_practice": [],
+  "unscanned_frames": 0
+}

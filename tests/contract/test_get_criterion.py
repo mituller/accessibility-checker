@@ -46,7 +46,7 @@ async def structured(client: McpClient, query: str) -> dict[str, Any]:
 
 async def test_c01_tool_listing(client: McpClient) -> None:
     tools = await client.list_tools()
-    assert [t.name for t in tools] == ["get_criterion"]
+    assert [t.name for t in tools] == ["get_criterion", "scan_page"]  # scan_page: feature 004
     tool = tools[0]
     assert CONTRACT_DESCRIPTION is not None
     assert tool.description == " ".join(CONTRACT_DESCRIPTION.group(1).split())

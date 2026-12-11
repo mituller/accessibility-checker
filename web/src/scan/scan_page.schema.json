@@ -1,0 +1,513 @@
+{
+  "properties": {
+    "outcome": {
+      "enum": [
+        "completed",
+        "refused",
+        "failed",
+        "busy"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "enum": [
+            "invalid_address",
+            "address_not_allowed",
+            "unreachable",
+            "error_status",
+            "not_html",
+            "too_large",
+            "too_many_redirects",
+            "timed_out",
+            "engine_error",
+            "limit_unavailable"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reason"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "requested_url": {
+      "title": "Requested Url",
+      "type": "string"
+    },
+    "final_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Final Url"
+    },
+    "target": {
+      "properties": {
+        "wcag_version": {
+          "enum": [
+            "2.0",
+            "2.1",
+            "2.2"
+          ],
+          "title": "Wcag Version",
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "A",
+            "AA"
+          ],
+          "title": "Level",
+          "type": "string"
+        }
+      },
+      "required": [
+        "wcag_version",
+        "level"
+      ],
+      "title": "TargetOut",
+      "type": "object"
+    },
+    "scanned_at": {
+      "title": "Scanned At",
+      "type": "string"
+    },
+    "page": {
+      "anyOf": [
+        {
+          "properties": {
+            "http_status": {
+              "title": "Http Status",
+              "type": "integer"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "loaded_fully": {
+              "title": "Loaded Fully",
+              "type": "boolean"
+            },
+            "unscanned_frames": {
+              "title": "Unscanned Frames",
+              "type": "integer"
+            },
+            "bytes_loaded": {
+              "title": "Bytes Loaded",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "http_status",
+            "title",
+            "loaded_fully",
+            "unscanned_frames",
+            "bytes_loaded"
+          ],
+          "title": "PageOut",
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "summary": {
+      "anyOf": [
+        {
+          "properties": {
+            "failures": {
+              "title": "Failures",
+              "type": "integer"
+            },
+            "failed_criteria": {
+              "title": "Failed Criteria",
+              "type": "integer"
+            },
+            "needs_review_items": {
+              "title": "Needs Review Items",
+              "type": "integer"
+            },
+            "needs_review_criteria": {
+              "title": "Needs Review Criteria",
+              "type": "integer"
+            },
+            "best_practice_failures": {
+              "title": "Best Practice Failures",
+              "type": "integer"
+            },
+            "no_automated_failures_criteria": {
+              "title": "No Automated Failures Criteria",
+              "type": "integer"
+            },
+            "not_tested_criteria": {
+              "title": "Not Tested Criteria",
+              "type": "integer"
+            },
+            "obsolete_criteria": {
+              "title": "Obsolete Criteria",
+              "type": "integer"
+            },
+            "text": {
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "failures",
+            "failed_criteria",
+            "needs_review_items",
+            "needs_review_criteria",
+            "best_practice_failures",
+            "no_automated_failures_criteria",
+            "not_tested_criteria",
+            "obsolete_criteria",
+            "text"
+          ],
+          "title": "SummaryOut",
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "criteria": {
+      "items": {
+        "properties": {
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "AA",
+                  "AAA"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "understanding_url": {
+            "title": "Understanding Url",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "failed",
+              "needs_review",
+              "no_automated_failures",
+              "not_tested",
+              "obsolete"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "findings_total": {
+            "title": "Findings Total",
+            "type": "integer"
+          },
+          "findings": {
+            "items": {
+              "properties": {
+                "rule_id": {
+                  "title": "Rule Id",
+                  "type": "string"
+                },
+                "determination": {
+                  "enum": [
+                    "automated",
+                    "partially automated, needs human review"
+                  ],
+                  "title": "Determination",
+                  "type": "string"
+                },
+                "impact": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "minor",
+                        "moderate",
+                        "serious",
+                        "critical"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Impact"
+                },
+                "locator": {
+                  "title": "Locator",
+                  "type": "string"
+                },
+                "html_excerpt": {
+                  "title": "Html Excerpt",
+                  "type": "string"
+                },
+                "what_was_wrong": {
+                  "title": "What Was Wrong",
+                  "type": "string"
+                },
+                "help": {
+                  "title": "Help",
+                  "type": "string"
+                },
+                "help_url": {
+                  "title": "Help Url",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rule_id",
+                "determination",
+                "impact",
+                "locator",
+                "html_excerpt",
+                "what_was_wrong",
+                "help",
+                "help_url"
+              ],
+              "title": "FindingOut",
+              "type": "object"
+            },
+            "title": "Findings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "number",
+          "name",
+          "level",
+          "understanding_url",
+          "outcome",
+          "rules",
+          "findings_total",
+          "findings"
+        ],
+        "title": "CriterionOut",
+        "type": "object"
+      },
+      "title": "Criteria",
+      "type": "array"
+    },
+    "best_practices": {
+      "items": {
+        "properties": {
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "help_url": {
+            "title": "Help Url",
+            "type": "string"
+          },
+          "findings_total": {
+            "title": "Findings Total",
+            "type": "integer"
+          },
+          "findings": {
+            "items": {
+              "properties": {
+                "rule_id": {
+                  "title": "Rule Id",
+                  "type": "string"
+                },
+                "determination": {
+                  "enum": [
+                    "automated",
+                    "partially automated, needs human review"
+                  ],
+                  "title": "Determination",
+                  "type": "string"
+                },
+                "impact": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "minor",
+                        "moderate",
+                        "serious",
+                        "critical"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Impact"
+                },
+                "locator": {
+                  "title": "Locator",
+                  "type": "string"
+                },
+                "html_excerpt": {
+                  "title": "Html Excerpt",
+                  "type": "string"
+                },
+                "what_was_wrong": {
+                  "title": "What Was Wrong",
+                  "type": "string"
+                },
+                "help": {
+                  "title": "Help",
+                  "type": "string"
+                },
+                "help_url": {
+                  "title": "Help Url",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rule_id",
+                "determination",
+                "impact",
+                "locator",
+                "html_excerpt",
+                "what_was_wrong",
+                "help",
+                "help_url"
+              ],
+              "title": "FindingOut",
+              "type": "object"
+            },
+            "title": "Findings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rule_id",
+          "help",
+          "description",
+          "help_url",
+          "findings_total",
+          "findings"
+        ],
+        "title": "BestPracticeOut",
+        "type": "object"
+      },
+      "title": "Best Practices",
+      "type": "array"
+    },
+    "engine": {
+      "properties": {
+        "name": {
+          "const": "axe-core",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "license",
+        "url"
+      ],
+      "title": "EngineOut",
+      "type": "object"
+    },
+    "source": {
+      "properties": {
+        "standard": {
+          "const": "Web Content Accessibility Guidelines (WCAG)",
+          "default": "Web Content Accessibility Guidelines (WCAG)",
+          "title": "Standard",
+          "type": "string"
+        },
+        "wcag_version": {
+          "title": "Wcag Version",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "retrieved": {
+          "title": "Retrieved",
+          "type": "string"
+        },
+        "license_url": {
+          "title": "License Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "wcag_version",
+        "source_url",
+        "retrieved",
+        "license_url"
+      ],
+      "title": "SourceOut",
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcome",
+    "reason",
+    "message",
+    "requested_url",
+    "final_url",
+    "target",
+    "scanned_at",
+    "page",
+    "summary",
+    "criteria",
+    "best_practices",
+    "engine",
+    "source"
+  ],
+  "title": "ScanOut",
+  "type": "object"
+}

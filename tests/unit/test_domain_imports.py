@@ -20,6 +20,6 @@ def _imported_top_level_modules(path: Path) -> set[str]:
     return names
 
 
-@pytest.mark.parametrize("path", sorted(DOMAIN_DIR.glob("*.py")), ids=lambda p: p.name)
+@pytest.mark.parametrize("path", sorted(DOMAIN_DIR.rglob("*.py")), ids=lambda p: str(p.relative_to(DOMAIN_DIR)))
 def test_i01_domain_has_no_mcp_imports(path: Path) -> None:
     assert not (_imported_top_level_modules(path) & BANNED), f"{path.name} imports the MCP framework"

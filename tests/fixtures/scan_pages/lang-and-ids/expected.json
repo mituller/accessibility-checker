@@ -1,0 +1,18 @@
+{
+  "failures": [
+    {
+      "criterion": "3.1.1",
+      "rule": "html-has-lang"
+    }
+  ],
+  "needs_review": [
+    {
+      "criterion": "4.1.2",
+      "rule": "duplicate-id-aria"
+    }
+  ],
+  "best_practice": [
+    "region"
+  ],
+  "unscanned_frames": 0
+}

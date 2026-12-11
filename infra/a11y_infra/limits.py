@@ -13,8 +13,9 @@ class ServiceLimits:
     # FR-010 (at most 30 s): the function stops itself just before the 29-second integration timeout.
     lambda_timeout_s: int = 28
     integration_timeout_s: int = 29  # CDK allows 50 ms to 29 s for HTTP API integrations
-    # Research R3: CPU scales with memory, so this shortens the cold start; cost is negligible at expected traffic.
-    memory_mb: int = 1024
+    # Feature 002 research R3: CPU scales with memory. Feature 004 (ADR-0007): Chromium needs 2048 MB to load and
+    # scan a page inside the 25-second budget.
+    memory_mb: int = 2048
     # FR-013.
     log_retention_days: int = 30
     # ADR-0002, FR-005: monthly budget, with an early warning at $1 actual spend (cost review).

@@ -1,4 +1,4 @@
-"""Service stack (plan Test Plan I-01 to I-13, I-17, I-19, I-21). Synthesized with placeholder config."""
+"""Service stack (feature 002 I-01 to I-13, I-17, I-19, I-21; feature 004 I-22 to I-25). Placeholder config."""
 
 import json
 from typing import Any
@@ -32,13 +32,15 @@ def test_i01_function(service: Template) -> None:
     function = props(service, "AWS::Lambda::Function")
     assert function["PackageType"] == "Image"
     assert function["Architectures"] == ["arm64"]
-    assert function["MemorySize"] == 1024
+    assert function["MemorySize"] == 2048  # Chromium (feature 004, ADR-0007)
     assert function["Timeout"] == 28
     assert function["FunctionName"] == "a11y-audit"
     assert function["ReservedConcurrentExecutions"] == 10  # equal to the burst limit (ADR-0002 as amended)
     env = function["Environment"]["Variables"]
     assert env["A11Y_ALLOWED_HOSTS"] == HOST
     assert env["A11Y_VERSION"] == VERSION
+    table_id = only(service, "AWS::DynamoDB::Table")[0]
+    assert env["A11Y_SCAN_LIMIT_TABLE"] == {"Ref": table_id}
     assert EMAIL not in str(env)
     assert "111111111111" not in str(env)
 
@@ -52,9 +54,15 @@ def test_i02_version_and_alias(service: Template) -> None:
     assert alias["FunctionVersion"] == {"Fn::GetAtt": [version_id, "Version"]}
 
 
+def route_props(service: Template) -> dict[str, dict[str, Any]]:
+    """Each API route's properties, by route key."""
+    return {
+        r["Properties"]["RouteKey"]: r["Properties"] for r in resources(service, "AWS::ApiGatewayV2::Route").values()
+    }
+
+
 def test_i03_single_route_to_alias(service: Template) -> None:
-    route = props(service, "AWS::ApiGatewayV2::Route")
-    assert route["RouteKey"] == "ANY /mcp"
+    route = route_props(service)["ANY /mcp"]
     integration = props(service, "AWS::ApiGatewayV2::Integration")
     assert integration["IntegrationType"] == "AWS_PROXY"
     assert integration["TimeoutInMillis"] == 29000
@@ -100,6 +108,8 @@ def test_i19_function_role_minimal(service: Template) -> None:
     allowed = {
         "logs:CreateLogStream",
         "logs:PutLogEvents",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
         "ecr:BatchCheckLayerAvailability",
         "ecr:GetDownloadUrlForLayer",
         "ecr:BatchGetImage",
@@ -121,6 +131,10 @@ def test_i19_function_role_minimal(service: Template) -> None:
         if any(action.startswith("logs:") for action in actions):
             log_group_id = only(service, "AWS::Logs::LogGroup")[0]
             assert statement["Resource"] == {"Fn::GetAtt": [log_group_id, "Arn"]}
+        if any(action.startswith("dynamodb:") for action in actions):
+            assert set(actions) == {"dynamodb:GetItem", "dynamodb:PutItem"}
+            table_id = only(service, "AWS::DynamoDB::Table")[0]
+            assert statement["Resource"] == {"Fn::GetAtt": [table_id, "Arn"]}
 
 
 def test_public_url_output(service: Template) -> None:
@@ -225,6 +239,7 @@ TAGGED_TYPES = {
     "AWS::CertificateManager::Certificate",
     "AWS::SNS::Topic",
     "AWS::CloudWatch::Alarm",
+    "AWS::DynamoDB::Table",
 }
 
 
@@ -304,3 +319,55 @@ def test_i12_certificate_alarm(service: Template) -> None:
 
 def test_three_alarms_only(service: Template) -> None:
     assert len(alarms(service)) == 3
+
+
+# --- Feature 004 -------------------------------------------------------------------------------------------------
+
+
+def test_i22_page_route(service: Template) -> None:
+    routes = route_props(service)
+    # Nothing else: other paths and methods get API Gateway's 404.
+    assert set(routes) == {"ANY /mcp", "GET /", "GET /robots.txt"}
+    integration_id = only(service, "AWS::ApiGatewayV2::Integration")[0]  # one integration, to the live alias
+    for route in routes.values():
+        assert route["Target"] == {"Fn::Join": ["", ["integrations/", {"Ref": integration_id}]]}
+        assert route.get("AuthorizationType", "NONE") == "NONE"
+    permissions = resources(service, "AWS::Lambda::Permission")
+    alias_id = only(service, "AWS::Lambda::Alias")[0]
+    for permission in permissions.values():
+        assert permission["Properties"]["FunctionName"] == {"Ref": alias_id}
+        assert permission["Properties"]["Action"] == "lambda:InvokeFunction"
+    assert len(permissions) == 3  # one per route, each scoped to its route's path
+
+
+def test_i23_limits_unchanged(service: Template) -> None:
+    settings = props(service, "AWS::ApiGatewayV2::Stage")["DefaultRouteSettings"]
+    assert (settings["ThrottlingRateLimit"], settings["ThrottlingBurstLimit"]) == (1, 10)
+    assert props(service, "AWS::Lambda::Function")["ReservedConcurrentExecutions"] == 10
+    assert props(service, "AWS::Lambda::Function")["Timeout"] == 28
+    assert len(alarms(service)) == 3
+    assert "RouteSettings" not in props(service, "AWS::ApiGatewayV2::Stage")  # no per-route limits for the page
+
+
+def test_i24_scan_limit_table(service: Template) -> None:
+    """ADR-0008, research R6: one on-demand table with an expiry attribute."""
+    _, table = only(service, "AWS::DynamoDB::Table")
+    properties = table["Properties"]
+    assert properties["TableName"] == "a11y-audit-scan-limit"
+    assert properties["BillingMode"] == "PAY_PER_REQUEST"
+    assert properties["KeySchema"] == [{"AttributeName": "pk", "KeyType": "HASH"}]
+    assert properties["AttributeDefinitions"] == [{"AttributeName": "pk", "AttributeType": "S"}]
+    assert properties["TimeToLiveSpecification"] == {"AttributeName": "expires", "Enabled": True}
+    assert "ProvisionedThroughput" not in properties
+    assert "StreamSpecification" not in properties
+    assert table["DeletionPolicy"] == "Delete"
+
+
+def test_i25_only_the_function_uses_the_table(service: Template) -> None:
+    table_id = only(service, "AWS::DynamoDB::Table")[0]
+    users = [
+        logical_id
+        for logical_id, policy in resources(service, "AWS::IAM::Policy").items()
+        if table_id in json.dumps(policy["Properties"]["PolicyDocument"])
+    ]
+    assert len(users) == 1

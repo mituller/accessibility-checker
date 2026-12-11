@@ -1,0 +1,29 @@
+{
+  "outcome": "failed",
+  "reason": "too_large",
+  "message": "The page loaded more than 10 MB, so the scan stopped. Try a smaller page.",
+  "requested_url": "https://shop.example/clean/index.html",
+  "final_url": "https://shop.example/clean/index.html",
+  "target": {
+    "wcag_version": "2.2",
+    "level": "AA"
+  },
+  "scanned_at": "2026-12-11T15:04:05Z",
+  "page": null,
+  "summary": null,
+  "criteria": [],
+  "best_practices": [],
+  "engine": {
+    "name": "axe-core",
+    "version": "4.14.1",
+    "license": "MPL-2.0",
+    "url": "https://github.com/dequelabs/axe-core"
+  },
+  "source": {
+    "standard": "Web Content Accessibility Guidelines (WCAG)",
+    "wcag_version": "2.2",
+    "source_url": "https://www.w3.org/WAI/WCAG22/wcag.json",
+    "retrieved": "2026-12-09",
+    "license_url": "https://www.w3.org/copyright/document-license-2023/"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "failures": [
+    {
+      "criterion": "4.1.2",
+      "rule": "label"
+    },
+    {
+      "criterion": "4.1.2",
+      "rule": "select-name"
+    }
+  ],
+  "needs_review": [],
+  "best_practice": [],
+  "unscanned_frames": 0
+}

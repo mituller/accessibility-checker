@@ -11,6 +11,7 @@ from aws_cdk import aws_iam as iam
 from constructs import Construct
 
 from a11y_infra.config import DeployConfig
+from a11y_infra.service_stack import SCAN_LIMIT_TABLE_NAME
 
 ACCESS_STACK_NAME = "A11yAuditDeployAccess"
 EXECUTION_POLICY_NAME = "A11yAuditCfnExecution"
@@ -118,6 +119,27 @@ class DeployAccessStack(Stack):
             allow("LogsDescribe", ["logs:DescribeLogGroups"], ["*"]),
             allow("Roles", ["iam:*Role*"], [self._arn("iam", f"role/{self.service_stack_name}*", region=False)]),
             allow("Topic", ["sns:*"], [self._arn("sns", named)]),
+            # Feature 004 (ADR-0008): the scan-limit table, by exact name, with the calls CloudFormation makes for it.
+            allow(
+                "ScanLimitTable",
+                [
+                    "dynamodb:CreateTable",
+                    "dynamodb:DeleteTable",
+                    "dynamodb:DescribeTable",
+                    "dynamodb:UpdateTable",
+                    "dynamodb:DescribeTimeToLive",
+                    "dynamodb:UpdateTimeToLive",
+                    "dynamodb:DescribeContinuousBackups",
+                    "dynamodb:UpdateContinuousBackups",
+                    "dynamodb:DescribeContributorInsights",
+                    "dynamodb:DescribeKinesisStreamingDestination",
+                    "dynamodb:GetResourcePolicy",
+                    "dynamodb:TagResource",
+                    "dynamodb:UntagResource",
+                    "dynamodb:ListTagsOfResource",
+                ],
+                [self._arn("dynamodb", f"table/{SCAN_LIMIT_TABLE_NAME}")],
+            ),
             allow(
                 "Alarms",
                 [

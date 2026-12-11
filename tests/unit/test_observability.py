@@ -15,7 +15,7 @@ from a11y_audit.domain.lookup import CriterionIndex
 from a11y_audit.domain.models import InputError
 from a11y_audit.domain.wcag_data import load_wcag
 from a11y_audit.server.app import create_app
-from a11y_audit.server.observability import JsonFormatter, ToolMetricsMiddleware, configure_logging
+from a11y_audit.server.observability import JsonFormatter, ToolMetricsMiddleware, configure_logging, scan_log_fields
 
 SECRET_QUERY = "secret-query-text-1234"
 
@@ -186,3 +186,82 @@ def test_o07_fastmcp_logs_are_json_too() -> None:
         root.handlers[:], root.level = saved[0], saved[1]
         logging.getLogger("fastmcp").handlers[:] = saved[2]
         logging.getLogger("fastmcp").propagate = saved[3]
+
+
+SCAN_PATH = "/private/account?token=abc123"
+SCAN_TITLE = "Secret page title"
+
+
+def _scan_result(outcome: str, reason: str | None, *, page: bool = True) -> dict[str, Any]:
+    return {
+        "outcome": outcome,
+        "reason": reason,
+        "message": "words",
+        "requested_url": f"https://shop.example{SCAN_PATH}",
+        "final_url": f"https://www.shop.example{SCAN_PATH}" if page else None,
+        "page": {"http_status": 200, "title": SCAN_TITLE, "loaded_fully": True, "unscanned_frames": 0,
+                 "bytes_loaded": 12345} if page else None,
+        "summary": {"failures": 3, "failed_criteria": 2, "needs_review_items": 1, "best_practice_failures": 4,
+                    "text": "Found 3 failures"} if outcome == "completed" else None,
+        "criteria": [{"findings": [{"html_excerpt": "<img src=secret.png>"}]}],
+    }  # fmt: skip
+
+
+def _scan_app(structured: dict[str, Any]) -> FastMCP:
+    app = FastMCP("test")
+    app.add_middleware(ToolMetricsMiddleware())
+
+    @app.tool
+    def scan_page(url: str) -> ToolResult:  # pyright: ignore[reportUnusedFunction]
+        return ToolResult(content="scan", structured_content=structured)
+
+    return app
+
+
+async def _scan(structured: dict[str, Any]) -> dict[str, Any]:
+    async with Client(_scan_app(structured)) as client:
+        await client.call_tool("scan_page", {"url": f"https://shop.example{SCAN_PATH}"})
+    return structured
+
+
+@pytest.mark.anyio
+async def test_o10_scan_logs_host_counts_and_bytes_only(log_stream: io.StringIO) -> None:
+    """T022 (004 research R9, CR-009)."""
+    await _scan(_scan_result("completed", None))
+    line = _tool_lines(log_stream)[0]
+    assert line["tool"] == "scan_page"
+    assert line["outcome"] == "completed"
+    assert line["reason"] is None
+    assert line["host"] == "www.shop.example"
+    assert line["bytes_loaded"] == 12345
+    assert (line["failures"], line["failed_criteria"], line["needs_review_items"], line["best_practice_failures"]) == (
+        3, 2, 1, 4,
+    )  # fmt: skip
+    assert line["Errors"] == 0
+    raw = log_stream.getvalue()
+    for secret in ("/private", "token", "abc123", SCAN_TITLE, "secret.png", "Found 3 failures"):
+        assert secret not in raw
+
+
+@pytest.mark.anyio
+async def test_o11_refused_scan_logs_reason_not_address(log_stream: io.StringIO) -> None:
+    await _scan(_scan_result("refused", "address_not_allowed", page=False))
+    line = _tool_lines(log_stream)[0]
+    assert line["reason"] == "address_not_allowed"
+    assert "host" not in line
+    assert "shop.example" not in log_stream.getvalue()
+    assert line["Errors"] == 0
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(("reason", "errors"), [("engine_error", 1), ("limit_unavailable", 1), ("timed_out", 0)])
+async def test_o12_server_side_scan_failures_count_as_errors(log_stream: io.StringIO, reason: str, errors: int) -> None:
+    await _scan(_scan_result("failed", reason, page=False))
+    line = _tool_lines(log_stream)[0]
+    assert line["Errors"] == errors
+    assert line["error"] == (reason if errors else None)
+
+
+def test_o13_scan_log_fields_without_page() -> None:
+    fields = scan_log_fields({"outcome": "busy", "reason": None, "requested_url": "https://a.example/x"})
+    assert fields == {"reason": None, "host": "a.example"}

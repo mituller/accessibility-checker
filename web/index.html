@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Scan a web page against WCAG with automated checks and see what fails." />
+    <!-- No favicon request: the page is one file, and only / and /mcp are served (feature 004 contracts/page-http.md). -->
+    <link rel="icon" href="data:," />
+    <title>WCAG scanner</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p>
+        This page needs JavaScript. You can also run the same scan from an AI tool, through the MCP server at
+        <a href="/mcp">this site's /mcp address</a>. See the
+        <a href="https://github.com/mituller/accessibility-checker#readme">project README</a>.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

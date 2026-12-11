@@ -1,4 +1,4 @@
-"""scripts/deploy.py state transitions with fakes (plan Test Plan P-01 to P-08; data-model.md `Deployment`)."""
+"""scripts/deploy.py state transitions with fakes (feature 002 P-01 to P-08; feature 004 P-09 to P-12, T056)."""
 
 import json
 from collections.abc import Mapping, Sequence
@@ -56,6 +56,11 @@ class World:
     checked: list[str] = field(default_factory=list[str])
     first_flags: list[bool] = field(default_factory=list[bool])
     lines: list[str] = field(default_factory=list[str])
+    # Feature 004: the page check. Empty means every page check passes.
+    page_checks: list[bool] = field(default_factory=list[bool])
+    page_checked: list[str] = field(default_factory=list[str])
+    events: list[str] = field(default_factory=list[str])
+    previous_serves_page: bool = True
 
     def run(self, command: Sequence[str], env: Mapping[str, str], cwd: Path) -> int:
         self.commands.append((list(command), dict(env), cwd))
@@ -64,8 +69,26 @@ class World:
     def check(self, url: str, first: bool) -> tuple[bool, str]:
         self.checked.append(url)
         self.first_flags.append(first)
+        self.events.append("tool")
         passed = self.checks.pop(0)
         return passed, f"Check {'passed' if passed else 'failed'} at {url}."
+
+    def check_previous(self, url: str) -> tuple[bool, str]:
+        self.checked.append(url)
+        self.first_flags.append(False)
+        self.events.append("previous")
+        passed = self.checks.pop(0)
+        return passed, f"Check {'passed' if passed else 'failed'} at {url}."
+
+    def page_check(self, url: str) -> tuple[bool, str]:
+        self.page_checked.append(url)
+        self.events.append("page")
+        passed = self.page_checks.pop(0) if self.page_checks else True
+        return passed, f"Page check {'passed' if passed else 'failed'} at {url}."
+
+    def serves_page(self, url: str) -> bool:
+        self.events.append("serves_page")
+        return self.previous_serves_page
 
     def client(self, region: str) -> FakeLambda:
         self.lambda_.regions.append(region)
@@ -76,6 +99,9 @@ class World:
             run=self.run,
             lambda_client=self.client,
             check=self.check,
+            check_previous=self.check_previous,
+            page_check=self.page_check,
+            serves_page=self.serves_page,
             version=lambda: SHA,
             environ=self.environ,
             out=self.lines.append,
@@ -286,3 +312,72 @@ def test_destroy_failure(world: World) -> None:
     world.cdk_exit = 1
     assert world.main("--destroy") == 3
     assert "Removal failed" in world.output
+
+
+# --- Feature 004: the page check and the rollback check (research R10; T054, T056) -------------------------------
+
+
+def test_p09_page_check_fails_rolls_back(world: World) -> None:
+    world.checks = [True, True]
+    world.page_checks = [False, True]
+    assert world.main() == 1
+    assert world.lambda_.updates == ["7"]
+    assert world.events == ["tool", "page", "previous", "serves_page", "page"]
+    assert world.page_checked == [URL, URL]
+    assert "Page check failed" in world.output
+    assert "Rolled back: version 7 is live again" in world.output
+
+
+def test_p09_page_check_fails_again_after_rollback(world: World) -> None:
+    world.checks = [True, True]
+    world.page_checks = [False, False]
+    assert world.main() == 1
+    assert "previous version also failed the check" in world.output
+
+
+def test_p10_both_pass(world: World) -> None:
+    world.checks = [True]
+    assert world.main() == 0
+    assert world.events == ["tool", "page"]
+    assert world.lambda_.updates == []
+
+
+def test_p10_page_check_waits_for_the_tool_check(world: World) -> None:
+    world.checks = [False, True]
+    assert world.main() == 1
+    # The new version's page is never checked when its tool check fails.
+    assert world.events[:2] == ["tool", "previous"]
+
+
+def test_p10_first_deployment_runs_the_page_check(world: World) -> None:
+    world.lambda_.live = None
+    world.checks = [True]
+    world.page_checks = [False]
+    assert world.main() == 2
+    assert world.events == ["tool", "page"]
+    assert "no earlier version" in world.output
+
+
+def test_p11_rollback_to_a_version_without_the_scan_page(world: World) -> None:
+    world.checks = [True, True]
+    world.page_checks = [False]
+    world.previous_serves_page = False
+    assert world.main() == 1
+    assert world.events == ["tool", "page", "previous", "serves_page"]
+    assert "doesn't serve the scan page" in world.output
+    assert "Rolled back: version 7 is live again" in world.output
+
+
+def test_p12_rollback_check_needs_only_get_criterion(monkeypatch: pytest.MonkeyPatch) -> None:
+    import remote_check
+
+    calls: list[dict[str, Any]] = []
+
+    def fake_check(url: str, **kwargs: Any) -> tuple[bool, str]:
+        calls.append({"url": url, **kwargs})
+        return True, "ok"
+
+    monkeypatch.setattr(remote_check, "check", fake_check)
+    deploy._check_previous(URL)  # pyright: ignore[reportPrivateUsage]
+    deploy._check(URL, False)  # pyright: ignore[reportPrivateUsage]
+    assert calls == [{"url": URL, "tools": ("get_criterion",)}, {"url": URL}]
