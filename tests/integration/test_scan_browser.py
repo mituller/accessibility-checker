@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 
 from a11y_audit.domain.scan.address import LOOPBACK_ALLOWED, ScanTarget
-from a11y_audit.domain.scan.browser import ScanFailure, browser_env, scan_html, scan_url
+from a11y_audit.domain.scan.browser import CHROMIUM_ARGS, ScanFailure, browser_env, scan_html, scan_url
 from a11y_audit.domain.scan.limits import LIMITS
 from a11y_audit.domain.scan.mapping import AxeData, load_axe
 from a11y_audit.domain.wcag_data import load_wcag
@@ -72,6 +72,12 @@ def test_browser_env_is_scrubbed() -> None:
         "A11Y_SCAN_LIMIT_TABLE": "t",
     }
     assert browser_env(env) == {"PATH": "/usr/bin", "HOME": "/tmp"}
+
+
+def test_no_zygote_for_lambda() -> None:
+    # Lambda refuses the zygote's credential change, so every page would crash (first deploy of feature 004).
+    assert "--no-zygote" in CHROMIUM_ARGS
+    assert "--single-process" not in CHROMIUM_ARGS  # also crashes on Lambda
 
 
 async def test_scan_html_finds_known_failure(axe: AxeData, rules: tuple[str, ...]) -> None:

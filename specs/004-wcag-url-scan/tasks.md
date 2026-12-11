@@ -195,6 +195,7 @@ sections, that review items carry their label, and that 4.1.1 is obsolete in 2.0
 - [ ] T066 *(owner)* After a full month, record the cost from Cost Explorer filtered by `project=a11y-audit` (scenario 15, SC-007)
 - [X] T067 Cap scans at 100 a day, shared, per UTC day (FR-014a): data-model.md `ScanLimits.scans_per_day`; both limiters return `started`, `busy` or `daily_limit` and keep `day` and `day_count`, the hosted item expiring after its day; the scanner answers `busy` with the daily message; the page shows the tool's own busy message; the deploy page check passes with a warning on the daily message (tests in tests/unit/test_scan_limiter.py, tests/unit/test_scanner.py, tests/contract/test_scan_page.py, web/src)
 - [X] T068 Serve `GET /robots.txt` asking all crawlers to stay out (FR-014b), with its API Gateway route, in src/a11y_audit/server/page.py and infra/a11y_infra/service_stack.py (tests PG-08 and I-22)
+- [X] T069 Fix scans crashing on Lambda ("Target crashed", first deploy rolled back): run Chromium with `--no-zygote` (Lambda refuses the zygote's credential change; diagnosed on a temporary function, since deleted) and the server under `tini -s` to reap the browser's exited processes, in src/a11y_audit/domain/scan/browser.py and Dockerfile; record in ADR-0007 (tests in tests/integration/test_scan_browser.py and K-10 in tests/integration/test_container.py)
 
 ---
 
