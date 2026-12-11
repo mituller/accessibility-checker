@@ -63,27 +63,6 @@ def log_event(event: str, message: str, **fields: Any) -> None:
     logger.info(message, extra={"fields": {"event": event, **fields}})
 
 
-def metric_fields(latency_ms: float, errors: int) -> dict[str, Any]:
-    """Embedded Metric Format fields: `Latency` and `Errors`, per tool and for all tools together."""
-    return {
-        "Latency": latency_ms,
-        "Errors": errors,
-        "_aws": {
-            "Timestamp": int(time.time() * 1000),
-            "CloudWatchMetrics": [
-                {
-                    "Namespace": METRICS_NAMESPACE,
-                    "Dimensions": [["tool"], []],
-                    "Metrics": [
-                        {"Name": "Latency", "Unit": "Milliseconds"},
-                        {"Name": "Errors", "Unit": "Count"},
-                    ],
-                }
-            ],
-        },
-    }
-
-
 def _outcome(result: ToolResult) -> str:
     structured = result.structured_content
     if isinstance(structured, dict) and isinstance(structured.get("outcome"), str):
@@ -126,5 +105,19 @@ class ToolMetricsMiddleware(Middleware):
                 outcome=outcome,
                 latency_ms=latency_ms,
                 error=error,
-                **metric_fields(latency_ms, errors),
+                Latency=latency_ms,
+                Errors=errors,
+                _aws={
+                    "Timestamp": int(time.time() * 1000),
+                    "CloudWatchMetrics": [
+                        {
+                            "Namespace": METRICS_NAMESPACE,
+                            "Dimensions": [["tool"], []],
+                            "Metrics": [
+                                {"Name": "Latency", "Unit": "Milliseconds"},
+                                {"Name": "Errors", "Unit": "Count"},
+                            ],
+                        }
+                    ],
+                },
             )

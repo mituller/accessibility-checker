@@ -121,15 +121,15 @@ class ServiceStack(Stack):
             create_default_stage=False,
             disable_execute_api_endpoint=True,
         )
-        integration = integrations.HttpLambdaIntegration(
-            "Lambda",
-            self.alias,  # pyright: ignore[reportArgumentType]
-            timeout=Duration.seconds(self.limits.integration_timeout_s),
+        api.add_routes(
+            path="/mcp",
+            methods=[apigw.HttpMethod.ANY],
+            integration=integrations.HttpLambdaIntegration(
+                "Lambda",
+                self.alias,  # pyright: ignore[reportArgumentType]
+                timeout=Duration.seconds(self.limits.integration_timeout_s),
+            ),
         )
-        api.add_routes(path="/mcp", methods=[apigw.HttpMethod.ANY], integration=integration)
-        # Feature 003: the lookup page, served by the same function version (research R1, FR-010). GET only;
-        # every other path and method still gets API Gateway's 404.
-        api.add_routes(path="/", methods=[apigw.HttpMethod.GET], integration=integration)
         stage = apigw.HttpStage(
             self,
             "Stage",

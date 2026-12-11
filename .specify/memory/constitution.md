@@ -81,14 +81,13 @@ An MCP server that helps people and AI agents find, understand and fix accessibi
 - **Auditing engine:** axe-core run in headless Chromium through Playwright.
 - **Standards data:** W3C WCAG 2.2 JSON, bundled with the build and refreshed on a schedule. Never fetched at request time.
 - **Cloud:** AWS. Infrastructure MUST be defined as code with AWS CDK (Python). Hosting target is decided in ADR-0001.
-- **Web frontend:** TypeScript, React, Tailwind CSS and shadcn/ui, built with Vite, pinned with `package-lock.json` (ADR-0006).
-- **Quality gates:** `ruff` (lint and format), a type checker (`pyright` or `mypy`), `pytest`. For the web frontend: ESLint, `tsc`, and its unit and end-to-end tests.
+- **Quality gates:** `ruff` (lint and format), a type checker (`pyright` or `mypy`), `pytest`.
 
 ## Development Workflow
 
 - One branch per feature spec. Branch and spec directory names match.
 - Every plan MUST include a Constitution Check that lists each principle and how the plan satisfies it, or why an exception is justified.
-- CI MUST run, in order: lint → type check → unit and contract tests → evaluations (when the feature includes model output) → `cdk synth`. The web frontend's lint, type check and tests run in the same order, beside the Python ones, and deploys wait for both.
+- CI MUST run, in order: lint → type check → unit and contract tests → evaluations (when the feature includes model output) → `cdk synth`.
 - A feature is done when its acceptance criteria pass, its documentation meets Principle I, and its demo works end to end.
 
 ## Governance
@@ -98,4 +97,4 @@ An MCP server that helps people and AI agents find, understand and fix accessibi
 - Versioning follows semantic versioning: MAJOR for removing or redefining a principle, MINOR for adding a principle or section, PATCH for clarifications.
 - `/speckit.analyze` findings that conflict with this constitution MUST be resolved before implementation.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-11
+**Version**: 1.1.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09

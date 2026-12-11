@@ -56,7 +56,6 @@ class LambdaApi(Protocol):
 
 Runner = Callable[[Sequence[str], Mapping[str, str], Path], int]
 Checker = Callable[[str, bool], tuple[bool, str]]  # (url, first deployment)
-PageChecker = Callable[[str], tuple[bool, str]]  # (url) -> (passed, message); feature 003
 
 
 def _run(command: Sequence[str], env: Mapping[str, str], cwd: Path) -> int:
@@ -83,18 +82,6 @@ def _check(url: str, first: bool) -> tuple[bool, str]:
     return remote_check.check(url)
 
 
-def _page_check(url: str) -> tuple[bool, str]:
-    import remote_check
-
-    return remote_check.page_check(url)
-
-
-def _serves_page(url: str) -> bool:
-    import remote_check
-
-    return remote_check.serves_page(url)
-
-
 def _git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout.strip()
 
@@ -113,8 +100,6 @@ class Deps:
     run: Runner = _run
     lambda_client: Callable[[str], LambdaApi] = _lambda_client
     check: Checker = _check
-    page_check: PageChecker = _page_check
-    serves_page: Callable[[str], bool] = _serves_page
     version: Callable[[], str] = git_version
     environ: Mapping[str, str] = field(default_factory=lambda: dict(os.environ))
     out: Callable[[str], None] = print
@@ -219,10 +204,6 @@ def deploy(config: DeployConfig, deps: Deps) -> int:
     passed, message = deps.check(config.public_url, previous is None)
     out(message)
     if passed:
-        # Feature 003 (FR-015): the page is part of the release. Check it only once the tool check passes.
-        passed, message = deps.page_check(config.public_url)
-        out(message)
-    if passed:
         out(f"Deployment succeeded: version {config.version} is live at {config.public_url}.")
         return EXIT_OK
 
@@ -235,11 +216,6 @@ def deploy(config: DeployConfig, deps: Deps) -> int:
     client.update_alias(FunctionName=FUNCTION_NAME, Name=ALIAS_NAME, FunctionVersion=previous)
     passed_again, message_again = deps.check(config.public_url, False)
     out(message_again)
-    if passed_again and deps.serves_page(config.public_url):
-        passed_again, message_again = deps.page_check(config.public_url)
-        out(message_again)
-    elif passed_again:
-        out(f"Version {previous} doesn't serve the page (it is older than the page), so only the tool check was run.")
     if passed_again:
         out(f"Rolled back: version {previous} is live again and passes the check. The new version failed it.")
     else:
