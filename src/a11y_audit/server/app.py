@@ -70,11 +70,6 @@ def main(argv: list[str] | None = None, data_path: Path | None = None) -> None:
     """Command-line entry point. `data_path` is for tests only; it is not a command-line option."""
     args = parse_args(argv)
     configure_logging()
-    # ROLLBACK DRILL (quickstart scenario 12): refuse to start inside Lambda only, so CI and the container tests
-    # still pass but the deployed version never becomes ready. Revert this commit after the drill.
-    if os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
-        print(f"{SERVER_NAME}: rollback drill, refusing to start in Lambda", file=sys.stderr)
-        raise SystemExit(1)
     try:
         app = create_app(data_path)
     except DataIntegrityError as exc:
