@@ -32,6 +32,12 @@ CHROMIUM_ARGS = (
     "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
     "--webrtc-ip-handling-policy=disable_non_proxied_udp",
     "--disable-dev-shm-usage",
+    # Lambda forbids the credential change Chromium's zygote makes before forking ("credentials.cc: Operation not
+    # permitted"), so with a zygote every new page crashes ("Target crashed"). Without one, child processes are
+    # started directly; measured on Lambda: about 7 s for the first launch from a cold image, then 1 s. Used
+    # everywhere, so local runs and the container test the same browser setup as Lambda. (--single-process also
+    # avoids the zygote, but crashes on Lambda.)
+    "--no-zygote",
     "--disable-gpu",
     "--no-first-run",
     "--no-default-browser-check",

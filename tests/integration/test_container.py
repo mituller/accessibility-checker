@@ -157,3 +157,10 @@ def test_k09_refuses_loopback_scans_on_lambda(image: str) -> None:
     result = lambda_like_run(image, "a11y-audit", "--transport", "http", "--allow-loopback-scans", env=on_lambda)
     assert result.returncode == 2
     assert "--allow-loopback-scans" in result.stderr
+
+
+def test_k10_tini_reaps_the_browsers_children(container: tuple[str, str]) -> None:
+    # Exited Chromium processes are reparented to PID 1; without an init that reaps them they pile up as zombies.
+    _, name = container
+    result = docker("exec", name, "cat", "/proc/1/cmdline", check=False)
+    assert result.stdout.split("\0")[:3] == ["/usr/bin/tini", "-s", "--"], result.stdout

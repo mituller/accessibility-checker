@@ -36,6 +36,13 @@ The scanner is public. Anyone can ask it to load any address, so the browser run
 Chromium's process sandbox needs Linux user namespaces, which Lambda doesn't provide, so Chromium runs with
 `--no-sandbox`. Page code then runs in renderer processes without that extra containment.
 
+Chromium also runs with `--no-zygote`. Even without the sandbox, its zygote changes process credentials before
+forking, and Lambda refuses that ("credentials.cc: Operation not permitted"), so every new page crashed on the first
+deploy. Docker allows the call, so only Lambda shows the failure. Measured on Lambda (2026-12-11): with
+`--no-zygote`, the first launch from a cold image takes about 7 seconds, and later launches about 1 second.
+`--single-process` also avoids the zygote but crashes on Lambda. The server runs under `tini -s` so the browser's
+exited child processes are reaped instead of piling up as zombies.
+
 What the proxy covers: every request the page makes through the browser's network stack (documents, scripts,
 images, frames, fetches, WebSockets). A test proves that ordinary page traffic can't reach loopback, the Lambda
 runtime API port, the metadata address or private ranges.

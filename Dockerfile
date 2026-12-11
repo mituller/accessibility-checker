@@ -38,10 +38,11 @@ COPY --from=build /app/.venv /app/.venv
 
 # Chromium's headless shell and the system libraries it needs, installed by the pinned Playwright (feature 004,
 # research R1). Readable by every user; the browser writes only to a per-scan profile under /tmp. Playwright's
-# bundled Node driver, which runs on every browser launch, needs libatomic1 on arm64.
+# bundled Node driver, which runs on every browser launch, needs libatomic1 on arm64. tini reaps the browser's
+# exited child processes, which the server would otherwise leave as zombies until the process limit is reached.
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libatomic1 \
+    && apt-get install -y --no-install-recommends libatomic1 tini \
     && /app/.venv/bin/playwright install --with-deps --only-shell chromium \
     && rm -rf /var/lib/apt/lists/* \
     && chmod -R a+rX /opt/ms-playwright
@@ -60,4 +61,6 @@ ENV PATH=/app/.venv/bin:$PATH \
 
 USER app
 EXPOSE 8080
+# -s: reap orphans as a subreaper too, for when tini isn't PID 1 (on Lambda, its own init is).
+ENTRYPOINT ["/usr/bin/tini", "-s", "--"]
 CMD ["a11y-audit", "--transport", "http", "--host", "0.0.0.0", "--port", "8080"]
