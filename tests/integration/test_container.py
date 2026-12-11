@@ -161,6 +161,17 @@ def test_k09_refuses_loopback_scans_on_lambda(image: str) -> None:
 
 def test_k10_tini_reaps_the_browsers_children(container: tuple[str, str]) -> None:
     # Exited Chromium processes are reparented to PID 1; without an init that reaps them they pile up as zombies.
+    # No -s (subreaper): Lambda refuses that call and tini exits, so the server never starts (second deploy of 004).
     _, name = container
     result = docker("exec", name, "cat", "/proc/1/cmdline", check=False)
-    assert result.stdout.split("\0")[:3] == ["/usr/bin/tini", "-s", "--"], result.stdout
+    assert result.stdout.split("\0")[:2] == ["/usr/bin/tini", "--"], result.stdout
+    assert "-s" not in result.stdout.split("\0")
+
+
+def test_k11_starts_when_tini_is_not_pid_1(image: str) -> None:
+    # On Lambda, Lambda's own init is PID 1 and tini runs under it; `docker run --init` gives the same layout.
+    result = docker(
+        "run", "--rm", "--init", "--platform", "linux/arm64", "--read-only", "--tmpfs", "/tmp",
+        image, "a11y-audit", "--self-test", check=False, timeout=300,
+    )  # fmt: skip
+    assert result.returncode == 0, result.stdout[-2000:] + result.stderr[-2000:]

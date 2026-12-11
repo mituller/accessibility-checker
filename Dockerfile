@@ -61,6 +61,7 @@ ENV PATH=/app/.venv/bin:$PATH \
 
 USER app
 EXPOSE 8080
-# -s: reap orphans as a subreaper too, for when tini isn't PID 1 (on Lambda, its own init is).
-ENTRYPOINT ["/usr/bin/tini", "-s", "--"]
+# No -s: Lambda refuses the subreaper call (prctl PR_SET_CHILD_SUBREAPER) and tini then exits, so the server never
+# starts. Under Docker tini is PID 1 and reaps; on Lambda its own init is PID 1 and tini just passes signals on.
+ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["a11y-audit", "--transport", "http", "--host", "0.0.0.0", "--port", "8080"]
