@@ -17,8 +17,3 @@ scripts/
 .pytest_cache
 .ruff_cache
 .DS_Store
-# Lookup page (feature 003): the image builds web/ from source in its own stage.
-web/node_modules
-web/dist
-web/test-results
-web/playwright-report

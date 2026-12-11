@@ -24,9 +24,3 @@ Thumbs.db
 infra/cdk.out/
 infra/node_modules/
 cdk.context.json
-
-# Lookup page (feature 003)
-web/node_modules/
-web/dist/
-web/test-results/
-web/playwright-report/

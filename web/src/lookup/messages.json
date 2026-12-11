@@ -1,5 +1,0 @@
-{
-  "empty": "Enter a success criterion number such as 1.4.3, or a name such as Contrast (Minimum).",
-  "tooLong": "The query is too long. Enter at most 200 characters, such as a number like 1.4.3 or a name like Contrast (Minimum).",
-  "maxLength": 200
-}

@@ -15,7 +15,6 @@ from a11y_audit.domain.models import DataIntegrityError
 from a11y_audit.domain.wcag_data import load_wcag
 from a11y_audit.server.criterion_tool import register_criterion_tool
 from a11y_audit.server.observability import ToolMetricsMiddleware, configure_logging, log_event
-from a11y_audit.server.page import register_page_route
 
 SERVER_NAME = "a11y-audit"
 MCP_PATH = "/mcp"
@@ -29,11 +28,8 @@ INSTRUCTIONS = (
 )
 
 
-def create_app(data_path: Path | None = None, web_dir: Path | None = None) -> FastMCP:
-    """Load and verify the WCAG data, then build the server. Raises DataIntegrityError on bad data.
-
-    `web_dir` holds the built lookup page served at `GET /` (feature 003); by default `A11Y_WEB_DIR`, else /app/web.
-    """
+def create_app(data_path: Path | None = None) -> FastMCP:
+    """Load and verify the WCAG data, then build the server. Raises DataIntegrityError on bad data."""
     start = time.perf_counter()
     source, criteria = load_wcag(data_path)
     load_ms = round((time.perf_counter() - start) * 1000, 3)
@@ -48,7 +44,6 @@ def create_app(data_path: Path | None = None, web_dir: Path | None = None) -> Fa
     app = FastMCP(SERVER_NAME, instructions=INSTRUCTIONS)
     app.add_middleware(ToolMetricsMiddleware())
     register_criterion_tool(app, CriterionIndex(source, criteria))
-    register_page_route(app, web_dir)
     return app
 
 
@@ -61,10 +56,6 @@ def http_options(environ: Mapping[str, str] | None = None) -> dict[str, Any]:
         # FastMCP 4.2.8 leaves Host/Origin checking off by default; turn it on, strictly, for the hosted server.
         options["allowed_hosts"] = hosts
         options["host_origin_protection"] = True
-        # The lookup page calls /mcp from the browser (feature 003, research R3). FastMCP's same-origin check builds
-        # the server's own origin from the request scheme, which is http behind the Lambda Web Adapter, so the
-        # browser's https origin never matches. Allow exactly the public https origins; others still get 403.
-        options["allowed_origins"] = [f"https://{host}" for host in hosts]
     return options
 
 
