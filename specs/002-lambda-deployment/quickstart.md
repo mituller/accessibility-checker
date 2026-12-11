@@ -97,9 +97,12 @@ Recorded against `https://a11y.<domain>/mcp`, region us-east-1. Scenarios not li
 | 8 | Pass | `a11y-audit-monthly`: $5 monthly, notifications at 20% actual, 100% forecast and 100% actual, sent to the alerts topic. The alert email subscription is confirmed |
 | 9 | Pass | `tool_call` lines for each call (found, not_found, multiple_matches, invalid_input), no query text in them; `A11yAudit` metrics `Latency` and `Errors`, by tool and overall; log retention 30 days |
 | 10 | Pass | No alert after scenario 5's 429s: all three alarms stayed OK. During scenario 12, `a11y-audit-server-errors` went to ALARM at 00:38 UTC, about 2 minutes after the deploy job started |
-| 11 | Partly | Merges deploy themselves: PR #5 in 2 min 22 s, #6 in 2 min 6 s, #8 in 2 min 33 s, from merge to a passing check. The `INSTRUCTIONS` change is still to do, and SC-008 needs 10 merges |
+| 11 | Partly | Merges deploy themselves: PR #5 in 2 min 22 s, #6 in 2 min 6 s, #8 in 2 min 33 s, #9 in 2 min 1 s, from merge to a passing check. The `INSTRUCTIONS` change is still to do, and SC-008 needs 10 merges |
 | 12 | Pass | PR #7 (the drill) deployed version 7, which failed the check 4 times. `deploy.py`, running as the GitHub role, pointed `live` back to version 6, and the second check passed. The job ended failed, as designed. PR #8 reverted the drill and deployed version 8 |
 | 13 | Pass | The role trusts only `repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:production` (GitHub's immutable subject) and audience `sts.amazonaws.com`. Two deploys from `main` assumed it |
+| 14 | Pass | `SERVICE_ONLINE=false` and the workflow run by hand on 2026-12-11: the first 429 came 108 s after starting the run, and the run finished at 127 s. Then 10 of 10 requests got 429; the stage limits read back as rate 0, burst 0. With `SERVICE_ONLINE=true` and another run, the service passed its check 109 s after starting; limits back to rate 1, burst 10 |
+| 17 | Pass | 2026-12-11, 05:19:40 to 05:34:48 UTC: 1,100 requests over 10 minutes; 621 succeeded and 479 got 429, and the request after the pause succeeded (the script reports "failed" because more than 13 succeeded, as expected over 10 minutes). `a11y-audit-traffic` went to ALARM at 05:33 UTC, about 14 minutes after the start |
+| 18 | Not run yet | Read the billed API Gateway requests for 2026-12-11 in Cost Explorer the next day: about 620 means rejected requests are not billed, about 1,100 means they are |
 
 Findings from bringing the service up, each fixed:
 
