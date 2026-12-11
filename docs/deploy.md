@@ -221,9 +221,11 @@ All alerts arrive by email from the topic `a11y-audit-alerts`:
 
 Budget data can lag by 8 to 24 hours. The traffic alarm exists so that a flood is noticed within the hour.
 
-**Are refused requests billed?** Not yet measured (success criterion SC-010). The result will be recorded in the
-[quickstart results](../specs/002-lambda-deployment/quickstart.md) and here. If refused requests turn out to be
-billed, a sustained flood could cost far more than the budget, and an automatic shutdown will be added.
+**Are refused requests billed?** No, as far as measured so far (success criterion SC-010). On 2026-12-10 (UTC),
+API Gateway counted 241 requests, 93 of them refused with 4xx. The bill shows 148 requests, exactly the number
+that reached the function. Refused requests are free, so a flood's cost is capped by the limits: at most about
+1 request a second gets through. A larger test (479 refused requests on 2026-12-11) will confirm this once that
+day's bill is complete. Details are in the [quickstart results](../specs/002-lambda-deployment/quickstart.md).
 
 ## 9. Removing everything
 
