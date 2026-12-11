@@ -273,11 +273,13 @@ def setup(config: DeployConfig, deps: Deps, *, existing_oidc_provider: bool) -> 
 
 
 CLEANUP_STEPS = (
-    "Remaining cleanup (docs/deploy.md, Remove everything):",
-    f"1. Empty and delete the image repository cdk-{BOOTSTRAP_QUALIFIER}-container-assets-<account>-<region>.",
-    f"2. Empty and delete the bootstrap bucket cdk-{BOOTSTRAP_QUALIFIER}-assets-<account>-<region>.",
-    f"3. Delete the stacks {TOOLKIT_STACK_NAME} and {ACCESS_STACK_NAME}.",
-    "4. Confirm nothing is left:",
+    "Remaining cleanup, in this order (docs/deploy.md, Removing everything):",
+    "1. Bootstrap again with AdministratorAccess, so CloudFormation can delete the access stack's IAM resources.",
+    f"2. Delete the stack {ACCESS_STACK_NAME}.",
+    f"3. Empty and delete the image repository cdk-{BOOTSTRAP_QUALIFIER}-container-assets-<account>-<region>.",
+    f"4. Empty and delete the bootstrap bucket cdk-{BOOTSTRAP_QUALIFIER}-assets-<account>-<region>.",
+    f"5. Delete the stack {TOOLKIT_STACK_NAME} last: the other stacks are deleted through its role.",
+    "6. Confirm nothing is left:",
     "   aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=a11y-audit",
     "The hosted zone and its other records were not touched.",
 )

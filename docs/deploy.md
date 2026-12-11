@@ -239,8 +239,27 @@ day's bill is complete. Details are in the [quickstart results](../specs/002-lam
    certificate, the alarms, the alert topic, the budget and the log group. The hosted zone and its other records
    are not touched.
 
-2. Empty and delete the bootstrap image repository and bucket (they hold images, which cost money). Replace
-   `<account>` and `<region>`:
+Run the steps in this order. The access stack and the service stack are deleted through the toolkit's
+CloudFormation role, so the toolkit has to go last. Replace `<account>` and `<region>` throughout.
+
+2. Give the toolkit's CloudFormation role administrator access again. The scoped policy can't delete the GitHub
+   role or itself. Run this from the repository root, where CDK needs no app:
+
+   ```sh
+   npx --prefix infra cdk bootstrap aws://<account>/<region> --qualifier a11yaudit --toolkit-stack-name A11yAuditToolkit --cloudformation-execution-policies arn:aws:iam::aws:policy/AdministratorAccess
+   ```
+
+3. Delete the access stack, and wait for it to finish:
+
+   ```sh
+   aws cloudformation delete-stack --stack-name A11yAuditDeployAccess
+   aws cloudformation wait stack-delete-complete --stack-name A11yAuditDeployAccess
+   ```
+
+   If setup created GitHub's OIDC provider, this deletes it too. Check first that no other project in the
+   account uses it. With `--existing-oidc-provider`, the provider is kept.
+
+4. Empty and delete the bootstrap image repository and bucket. They hold images, which cost money:
 
    ```sh
    aws ecr delete-repository --force --repository-name cdk-a11yaudit-container-assets-<account>-<region>
@@ -248,22 +267,24 @@ day's bill is complete. Details are in the [quickstart results](../specs/002-lam
    aws s3api delete-bucket --bucket cdk-a11yaudit-assets-<account>-<region>
    ```
 
-3. Delete the toolkit and access stacks:
+5. Delete the toolkit stack:
 
    ```sh
    aws cloudformation delete-stack --stack-name A11yAuditToolkit
-   aws cloudformation delete-stack --stack-name A11yAuditDeployAccess
+   aws cloudformation wait stack-delete-complete --stack-name A11yAuditToolkit
    ```
 
-   If setup created GitHub's OIDC provider, deleting `A11yAuditDeployAccess` deletes it too. Check first that no
-   other project in the account uses it.
-
-4. Confirm nothing tagged is left. The list should be empty:
+6. Confirm nothing tagged is left. The list should be empty:
 
    ```sh
    aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=a11y-audit
    ```
 
-5. In GitHub, delete the `production` environment.
+   One record stays in the hosted zone: the certificate's validation CNAME, `_<hash>.a11y.<domain>`.
+   CloudFormation creates it but never deletes it. It costs nothing, and a later deploy reuses it. Delete it in
+   Route 53 if you won't deploy again.
+
+7. In GitHub, delete the `production` environment, or keep it to deploy again later. While the stacks are gone,
+   a merge to `main` runs a deploy that fails, and nothing else happens.
 
 To start again later, run setup and a deploy again. The address stays the same.

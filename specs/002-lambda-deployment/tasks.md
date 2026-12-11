@@ -119,7 +119,7 @@ contract tests keep running unchanged. New test IDs (A, O, G, I, P, Q, B, K) are
 
   Follow the state transitions in data-model.md `Deployment`. In this task a failed check simply exits non-zero; rollback is T041. Never print `DeployConfig.alert_email`. Makes P-01, P-02 and P-05 pass.
 - [X] T023 [US1] Run the container test locally (`uv run pytest -m container`) and the full unit and infra suite (`uv run pytest`); fix failures
-- [ ] T024 [US1] *(owner)* First manual deployment, following quickstart §2 steps 1 and 5:
+- [X] T024 [US1] *(owner)* First manual deployment, following quickstart §2 steps 1 and 5:
   - Check the Lambda concurrency quota.
   - Run `cdk bootstrap` with qualifier `a11yaudit` and toolkit stack `A11yAuditToolkit` (default execution policy for now; it is replaced in T044).
   - Run `uv run --group infra scripts/deploy.py`.
@@ -223,7 +223,7 @@ contract tests keep running unchanged. New test IDs (A, O, G, I, P, Q, B, K) are
 
   Research R6, R14; FR-007, FR-008.
 - [X] T043 [US3] Run `uv run pytest`, `uv run pytest -m container`, ruff, pyright and `cdk synth` locally to reproduce the new CI sequence, and fix failures
-- [ ] T044 [US3] *(owner)* Run `scripts/deploy.py --setup` with administrator credentials (replacing T024's default bootstrap policy with the scoped one), create the GitHub environment `production` (main only, secrets and variables per contracts/deployment-config.md), and confirm the deploy job succeeds on the first merge (quickstart §2 steps 2–4). Time the whole setup from the first command to the first successful automatic deploy and record it in the quickstart "Results" section (SC-005: under 45 minutes)
+- [X] T044 [US3] *(owner)* Run `scripts/deploy.py --setup` with administrator credentials (replacing T024's default bootstrap policy with the scoped one), create the GitHub environment `production` (main only, secrets and variables per contracts/deployment-config.md), and confirm the deploy job succeeds on the first merge (quickstart §2 steps 2–4). Time the whole setup from the first command to the first successful automatic deploy and record it in the quickstart "Results" section (SC-005: under 45 minutes)
 - [X] T045 [US3] *(owner)* Validate quickstart scenarios 9 to 13 (logs and metrics, error alert, automatic deploy within 15 minutes, failed check rolls back, fork-PR trust) and record SC-008's 10 merges and their times in the quickstart "Results" section
 
 **Checkpoint**: Merges deploy themselves, failures roll back, and the owner is alerted.
