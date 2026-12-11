@@ -35,7 +35,8 @@ role has `AdministratorAccess`. The same AWS account also hosts the owner's webs
      account gets an API Gateway custom domain. The statement names that role and only API Gateway's service.
 4. **The GitHub role can do almost nothing itself.** It may:
    - assume this project's four bootstrap roles (deploy, file publishing, image publishing, lookup);
-   - call `lambda:GetAlias` and `lambda:UpdateAlias` on `a11y-audit:live`, for rollback;
+   - call `lambda:GetAlias` and `lambda:UpdateAlias` on the `a11y-audit` function, for rollback. Lambda checks alias
+     calls against the function's ARN; the function has one alias, `live`;
    - call `cloudformation:DescribeStacks` on the project's stacks, to read outputs.
 
 ## Permitted wildcards

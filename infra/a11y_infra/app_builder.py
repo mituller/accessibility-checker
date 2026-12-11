@@ -5,7 +5,7 @@ import aws_cdk as cdk
 from a11y_infra.access_stack import ACCESS_STACK_NAME, DeployAccessStack
 from a11y_infra.config import DeployConfig
 from a11y_infra.limits import limits_for
-from a11y_infra.service_stack import ALIAS_NAME, FUNCTION_NAME, SERVICE_STACK_NAME, ServiceStack
+from a11y_infra.service_stack import FUNCTION_NAME, SERVICE_STACK_NAME, ServiceStack
 
 # Project-only CDK bootstrap (ADR-0005, research R7).
 BOOTSTRAP_QUALIFIER = "a11yaudit"
@@ -38,7 +38,6 @@ def build_app(config: DeployConfig, app: cdk.App | None = None, *, create_oidc_p
         qualifier=BOOTSTRAP_QUALIFIER,
         service_stack_name=SERVICE_STACK_NAME,
         function_name=FUNCTION_NAME,
-        alias_name=ALIAS_NAME,
         create_oidc_provider=create_oidc_provider,
         env=env,
         synthesizer=synthesizer(),
