@@ -40,8 +40,9 @@ Chromium also runs with `--no-zygote`. Even without the sandbox, its zygote chan
 forking, and Lambda refuses that ("credentials.cc: Operation not permitted"), so every new page crashed on the first
 deploy. Docker allows the call, so only Lambda shows the failure. Measured on Lambda (2026-12-11): with
 `--no-zygote`, the first launch from a cold image takes about 7 seconds, and later launches about 1 second.
-`--single-process` also avoids the zygote but crashes on Lambda. The server runs under `tini -s` so the browser's
-exited child processes are reaped instead of piling up as zombies.
+`--single-process` also avoids the zygote but crashes on Lambda. The server runs under `tini` so the browser's
+exited child processes are reaped instead of piling up as zombies when it is PID 1 (Docker). Not `tini -s`: Lambda
+also refuses the child-subreaper call, tini exits, and the server never starts (the second deploy failed this way).
 
 What the proxy covers: every request the page makes through the browser's network stack (documents, scripts,
 images, frames, fetches, WebSockets). A test proves that ordinary page traffic can't reach loopback, the Lambda
