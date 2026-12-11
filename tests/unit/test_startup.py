@@ -51,3 +51,11 @@ def test_s04_load_time() -> None:
 async def test_s01_registers_exactly_get_criterion() -> None:
     async with Client(create_app()) as client:
         assert [tool.name for tool in await client.list_tools()] == ["get_criterion"]
+
+
+@pytest.mark.anyio
+async def test_s01_instructions_reach_the_client() -> None:
+    async with Client(create_app()) as client:
+        instructions = client.instructions
+        assert instructions is not None
+        assert "Look up a success criterion by number, such as 1.4.3, or by name" in instructions

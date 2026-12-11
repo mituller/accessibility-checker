@@ -23,7 +23,8 @@ MCP_PATH = "/mcp"
 ALLOWED_HOSTS_ENV = "A11Y_ALLOWED_HOSTS"
 INSTRUCTIONS = (
     "Helps find, understand and fix accessibility issues against the Web Content Accessibility Guidelines "
-    "(WCAG). Results quote W3C text unchanged and link to the W3C source."
+    "(WCAG). Results quote W3C text unchanged and link to the W3C source. "
+    "Look up a success criterion by number, such as 1.4.3, or by name, such as Contrast (Minimum)."
 )
 
 
