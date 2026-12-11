@@ -274,6 +274,10 @@ def test_destroy(world: World) -> None:
     assert command[2:5] == ["destroy", "A11yAuditService", "--force"]
     assert "A11yAuditDeployAccess" not in command
     assert "resourcegroupstaggingapi" in world.output
+    # The toolkit goes last: the access stack is deleted through its CloudFormation role.
+    assert world.output.index("Delete the stack A11yAuditDeployAccess") < world.output.index(
+        "Delete the stack A11yAuditToolkit last"
+    )
     assert "hosted zone" in world.output
     assert world.lambda_.updates == [] and world.checked == []
 

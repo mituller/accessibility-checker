@@ -101,6 +101,7 @@ Recorded against `https://a11y.<domain>/mcp`, region us-east-1. Scenarios not li
 | 12 | Pass | PR #7 (the drill) deployed version 7, which failed the check 4 times. `deploy.py`, running as the GitHub role, pointed `live` back to version 6, and the second check passed. The job ended failed, as designed. PR #8 reverted the drill and deployed version 8 |
 | 13 | Pass | The role trusts only `repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:production` (GitHub's immutable subject) and audience `sts.amazonaws.com`. Two deploys from `main` assumed it |
 | 14 | Pass | `SERVICE_ONLINE=false` and the workflow run by hand on 2026-12-11: the first 429 came 108 s after starting the run, and the run finished at 127 s. Then 10 of 10 requests got 429; the stage limits read back as rate 0, burst 0. With `SERVICE_ONLINE=true` and another run, the service passed its check 109 s after starting; limits back to rate 1, burst 10 |
+| 15 | Pass, after fixing the runbook's order | 2026-12-11, 15:16:34 to 15:21:01 UTC (about 4.5 minutes): the service stack, then the access stack after bootstrapping with administrator access again, then the image repository and bucket, then the toolkit. The tag check was empty; no stacks, function, log group, API, domain, certificate, topic, alarms, budget, roles or policy were left. The shared GitHub OIDC provider was kept. The hosted zone's other records were unchanged; only the certificate's validation CNAME stayed, which CloudFormation never deletes. The runbook's old order (toolkit before access stack) would have left the access stack undeletable, so docs/deploy.md and the script's cleanup list now give the working order |
 | 16 | Pass | 2026-12-11. Structure, checked on the HTML GitHub renders: one main heading and no skipped levels; all 12 links descriptive; all 8 tables with header rows; all 19 code blocks marked with a language; no images; no instructions that rely on position or color. VoiceOver in Safari: headings, links, tables and code blocks all read fine. The README now explains "a11y" in its first sentence (PR #15) |
 | 17 | Pass | 2026-12-11, 05:19:40 to 05:34:48 UTC: 1,100 requests over 10 minutes; 621 succeeded and 479 got 429, and the request after the pause succeeded (the script reports "failed" because more than 13 succeeded, as expected over 10 minutes). `a11y-audit-traffic` went to ALARM at 05:33 UTC, about 14 minutes after the start |
 | 18 | Partly: not billed so far | 2026-12-10 (UTC), complete: API Gateway counted 241 requests, 93 of them 4xx (mostly 429 from the burst runs, 0 5xx); the function ran 148 times; Cost Explorer bills `USE1-ApiGatewayHttpRequest` 148, an exact match, so refused requests are not billed. 2026-12-11 (the traffic test, 479 refused) showed only 17 billed requests on the morning of 2026-12-11, so that day's bill wasn't complete yet; read it again on 2026-12-12 to confirm with about 1,000 refused requests |
@@ -114,3 +115,29 @@ Findings from bringing the service up, each fixed:
   to 5 minutes.
 - The GitHub role needs its alias permissions on the function's ARN, and has to trust GitHub's immutable subject.
 - SC-003's limit is 13, not 12: AWS applies throttling on a best-effort basis, and 13 succeeded on every run.
+
+### 2026-12-11, demo rehearsal
+
+The §4 demo, rehearsed from the development computer, not a second one, before the removal (scenario 15):
+
+1. A Claude Code run with only the address in a temporary MCP config looked up "1.4.3" (quoted the W3C text
+   exactly), "contrast" (listed 1.4.3, 1.4.6 and 1.4.11) and "4.1.1" (obsolete, removed in WCAG 2.2, with the
+   W3C's reason).
+2. CloudWatch Logs Insights showed a `tool_call` line for each lookup with its outcome and latency (1.4 to 2.5
+   ms), and no query text; the `Latency` metric showed the same calls.
+3. `burst_check.py`: 13 of 30 succeeded, 17 got 429, and the request after the pause succeeded.
+
+### 2026-12-11, setup and deploy from scratch (SC-005, FR-009)
+
+After scenario 15, `deploy.py --setup --existing-oidc-provider` and then `deploy.py`, run by the owner:
+
+- Setup started at about 15:32:30 UTC (the toolkit stack was created at 15:32:32). The access stack was done
+  at 15:33:40 and step 3's scoped bootstrap at 15:34:39.
+- The service stack finished at 15:37:11. The certificate validated in 32 s, because the validation record from
+  the first deployment was still in the hosted zone. The check then passed.
+- About 5 to 6 minutes of commands in all, well under 45 minutes. This timing leaves out creating the GitHub
+  `production` environment (kept from the first setup) and reading the runbook, which SC-005 includes. Both are
+  short next to the 45 minutes.
+- Afterwards, `remote_check.py --full` passed at the same address (FR-009): the tool listing and all 10 scenarios
+  match a local run. The alert subscription was confirmed again, all three alarms were OK, and the budget was
+  back.
