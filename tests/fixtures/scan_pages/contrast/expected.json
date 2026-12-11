@@ -1,0 +1,11 @@
+{
+  "failures": [
+    {
+      "criterion": "1.4.3",
+      "rule": "color-contrast"
+    }
+  ],
+  "needs_review": [],
+  "best_practice": [],
+  "unscanned_frames": 0
+}

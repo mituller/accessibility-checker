@@ -1,0 +1,665 @@
+{
+  "outcome": "completed",
+  "reason": null,
+  "message": "WCAG 2.1, levels A and AA: 3 failures across 2 success criteria. 29 criteria weren't tested automatically.",
+  "requested_url": "https://shop.example/images/index.html",
+  "final_url": "https://shop.example/images/index.html",
+  "target": {
+    "wcag_version": "2.1",
+    "level": "AA"
+  },
+  "scanned_at": "2026-12-11T15:04:05Z",
+  "page": {
+    "http_status": 200,
+    "title": "Images without text alternatives",
+    "loaded_fully": true,
+    "unscanned_frames": 0,
+    "bytes_loaded": 1413
+  },
+  "summary": {
+    "failures": 3,
+    "failed_criteria": 2,
+    "needs_review_items": 0,
+    "needs_review_criteria": 0,
+    "best_practice_failures": 0,
+    "no_automated_failures_criteria": 18,
+    "not_tested_criteria": 29,
+    "obsolete_criteria": 1,
+    "text": "WCAG 2.1, levels A and AA: 3 failures across 2 success criteria. 29 criteria weren't tested automatically."
+  },
+  "criteria": [
+    {
+      "number": "1.1.1",
+      "name": "Non-text Content",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html",
+      "outcome": "failed",
+      "rules": [
+        "aria-meter-name",
+        "aria-progressbar-name",
+        "image-alt",
+        "input-image-alt",
+        "object-alt",
+        "role-img-alt",
+        "svg-img-alt"
+      ],
+      "findings_total": 2,
+      "findings": [
+        {
+          "rule_id": "image-alt",
+          "determination": "automated",
+          "impact": "critical",
+          "locator": "img:nth-child(2)",
+          "html_excerpt": "<img src=\"data:image/gif;base64,R0lGODlhAQABAAAAACw=\" width=\"40\" height=\"40\">",
+          "what_was_wrong": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "help": "Images must have alternative text",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=axeAPI"
+        },
+        {
+          "rule_id": "input-image-alt",
+          "determination": "automated",
+          "impact": "critical",
+          "locator": "input",
+          "html_excerpt": "<input type=\"image\" src=\"data:image/gif;base64,R0lGODlhAQABAAAAACw=\" width=\"40\" height=\"40\">",
+          "what_was_wrong": "Fix any of the following:\n  Element has no alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>",
+          "help": "Image buttons must have alternative text",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/input-image-alt?application=axeAPI"
+        }
+      ]
+    },
+    {
+      "number": "1.2.1",
+      "name": "Audio-only and Video-only (Prerecorded)",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.2.2",
+      "name": "Captions (Prerecorded)",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "video-caption"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.2.3",
+      "name": "Audio Description or Media Alternative (Prerecorded)",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-description-or-media-alternative-prerecorded.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.2.4",
+      "name": "Captions (Live)",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/captions-live.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.2.5",
+      "name": "Audio Description (Prerecorded)",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.3.1",
+      "name": "Info and Relationships",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "aria-hidden-body",
+        "aria-required-children",
+        "aria-required-parent",
+        "definition-list",
+        "dlitem",
+        "list",
+        "listitem",
+        "td-headers-attr",
+        "th-has-data-cells"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.3.2",
+      "name": "Meaningful Sequence",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.3.3",
+      "name": "Sensory Characteristics",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.3.4",
+      "name": "Orientation",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/orientation.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.3.5",
+      "name": "Identify Input Purpose",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "autocomplete-valid"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.4.1",
+      "name": "Use of Color",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "link-in-text-block"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.4.2",
+      "name": "Audio Control",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "no-autoplay-audio"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.4.3",
+      "name": "Contrast (Minimum)",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "color-contrast"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.4.4",
+      "name": "Resize Text",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "meta-viewport"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.4.5",
+      "name": "Images of Text",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/images-of-text.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.4.10",
+      "name": "Reflow",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.4.11",
+      "name": "Non-text Contrast",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.4.12",
+      "name": "Text Spacing",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "avoid-inline-spacing"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "1.4.13",
+      "name": "Content on Hover or Focus",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.1.1",
+      "name": "Keyboard",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "frame-focusable-content",
+        "scrollable-region-focusable",
+        "server-side-image-map"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.1.2",
+      "name": "No Keyboard Trap",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.1.4",
+      "name": "Character Key Shortcuts",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.2.1",
+      "name": "Timing Adjustable",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "meta-refresh"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.2.2",
+      "name": "Pause, Stop, Hide",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "blink",
+        "marquee"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.3.1",
+      "name": "Three Flashes or Below Threshold",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.4.1",
+      "name": "Bypass Blocks",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "bypass"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.4.2",
+      "name": "Page Titled",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "document-title"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.4.3",
+      "name": "Focus Order",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.4.4",
+      "name": "Link Purpose (In Context)",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "area-alt",
+        "link-name"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.4.5",
+      "name": "Multiple Ways",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.4.6",
+      "name": "Headings and Labels",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.4.7",
+      "name": "Focus Visible",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.5.1",
+      "name": "Pointer Gestures",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.5.2",
+      "name": "Pointer Cancellation",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.5.3",
+      "name": "Label in Name",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "label-content-name-mismatch"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "2.5.4",
+      "name": "Motion Actuation",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/motion-actuation.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "3.1.1",
+      "name": "Language of Page",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "html-has-lang",
+        "html-lang-valid",
+        "html-xml-lang-mismatch"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "3.1.2",
+      "name": "Language of Parts",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "valid-lang"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "3.2.1",
+      "name": "On Focus",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/on-focus.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "3.2.2",
+      "name": "On Input",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/on-input.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "3.2.3",
+      "name": "Consistent Navigation",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-navigation.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "3.2.4",
+      "name": "Consistent Identification",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "3.3.1",
+      "name": "Error Identification",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "3.3.2",
+      "name": "Labels or Instructions",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html",
+      "outcome": "no_automated_failures",
+      "rules": [
+        "form-field-multiple-labels"
+      ],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "3.3.3",
+      "name": "Error Suggestion",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "3.3.4",
+      "name": "Error Prevention (Legal, Financial, Data)",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "4.1.1",
+      "name": "Parsing (Obsolete and removed)",
+      "level": null,
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/parsing.html",
+      "outcome": "obsolete",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    },
+    {
+      "number": "4.1.2",
+      "name": "Name, Role, Value",
+      "level": "A",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+      "outcome": "failed",
+      "rules": [
+        "area-alt",
+        "aria-allowed-attr",
+        "aria-braille-equivalent",
+        "aria-command-name",
+        "aria-conditional-attr",
+        "aria-deprecated-role",
+        "aria-hidden-body",
+        "aria-hidden-focus",
+        "aria-input-field-name",
+        "aria-prohibited-attr",
+        "aria-required-attr",
+        "aria-roles",
+        "aria-tab-name",
+        "aria-toggle-field-name",
+        "aria-tooltip-name",
+        "aria-valid-attr",
+        "aria-valid-attr-value",
+        "button-name",
+        "duplicate-id-aria",
+        "frame-title",
+        "frame-title-unique",
+        "input-button-name",
+        "input-image-alt",
+        "label",
+        "link-name",
+        "nested-interactive",
+        "select-name",
+        "summary-name"
+      ],
+      "findings_total": 1,
+      "findings": [
+        {
+          "rule_id": "input-image-alt",
+          "determination": "automated",
+          "impact": "critical",
+          "locator": "input",
+          "html_excerpt": "<input type=\"image\" src=\"data:image/gif;base64,R0lGODlhAQABAAAAACw=\" width=\"40\" height=\"40\">",
+          "what_was_wrong": "Fix any of the following:\n  Element has no alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>",
+          "help": "Image buttons must have alternative text",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/input-image-alt?application=axeAPI"
+        }
+      ]
+    },
+    {
+      "number": "4.1.3",
+      "name": "Status Messages",
+      "level": "AA",
+      "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "outcome": "not_tested",
+      "rules": [],
+      "findings_total": 0,
+      "findings": []
+    }
+  ],
+  "best_practices": [],
+  "engine": {
+    "name": "axe-core",
+    "version": "4.14.1",
+    "license": "MPL-2.0",
+    "url": "https://github.com/dequelabs/axe-core"
+  },
+  "source": {
+    "standard": "Web Content Accessibility Guidelines (WCAG)",
+    "wcag_version": "2.2",
+    "source_url": "https://www.w3.org/WAI/WCAG22/wcag.json",
+    "retrieved": "2026-12-09",
+    "license_url": "https://www.w3.org/copyright/document-license-2023/"
+  }
+}

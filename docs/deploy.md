@@ -1,11 +1,27 @@
 # Deploying the hosted server
 
 This runbook covers running the a11y-audit MCP server on AWS Lambda behind a custom address,
-`https://a11y.<domain>/mcp`. It is for the owner of the deployment, or anyone running their own copy. The
-design is in [the feature 002 plan](../specs/002-lambda-deployment/plan.md). The decisions behind it are in
+`https://a11y.<domain>/mcp`, with the scan page at `https://a11y.<domain>/`. It is for the owner of the
+deployment, or anyone running their own copy. The design is in
+[the feature 002 plan](../specs/002-lambda-deployment/plan.md), and the scanner's in
+[the feature 004 plan](../specs/004-wcag-url-scan/plan.md). The decisions behind it are in
 [ADR-0002, public access with throttling](adr/0002-public-access-with-throttling.md),
-[ADR-0004, the Lambda Web Adapter](adr/0004-lambda-web-adapter.md) and
-[ADR-0005, deploying from GitHub with OIDC](adr/0005-deploy-from-github-with-oidc.md).
+[ADR-0004, the Lambda Web Adapter](adr/0004-lambda-web-adapter.md),
+[ADR-0005, deploying from GitHub with OIDC](adr/0005-deploy-from-github-with-oidc.md),
+[ADR-0006, the web frontend](adr/0006-web-frontend.md),
+[ADR-0007, scanning in Lambda](adr/0007-scanning-in-lambda.md) and
+[ADR-0008, the scan limit in DynamoDB](adr/0008-scan-limit-in-dynamodb.md).
+
+### What runs
+
+- One Lambda function, `a11y-audit`, 2,048 MB, arm64, from one container image. It answers `POST /mcp` (both
+  tools, `get_criterion` and `scan_page`) and `GET /` (the scan page).
+- The image holds Chromium's headless shell and axe-core. Each scan starts its own browser, behind a proxy in
+  the same process that refuses private, loopback and metadata addresses, and closes it when the scan ends.
+- One DynamoDB table, `a11y-audit-scan-limit`, with one item: the start times of the last 10 scans and a count of
+  today's scans. It keeps the shared limits of 10 scans a minute and 100 a day (UTC) across all copies of the
+  function. The function may only read and write that item.
+- `GET /robots.txt` asks all crawlers to stay out.
 
 None of the values below (account, domain, hosted zone, email) are stored in the repository. You supply them each
 time you deploy.
@@ -112,12 +128,18 @@ forks, can't use it.
 
 ### Automatic deploys
 
-After a pull request merges into `main`, the `check` job runs, then the `deploy` job. The deploy job:
+After a pull request merges into `main`, the `check` job (Python, infrastructure and container tests) and the
+`web` job (the page's lint, type check, unit tests, build, and end-to-end tests in Chromium, Firefox, WebKit
+and Edge) run, then the `deploy` job. The deploy job:
 
 1. reads the version the `live` alias points to now;
 2. runs `cdk deploy` with the merged commit as the version;
-3. checks the public address with `scripts/remote_check.py`;
-4. if the check fails, points `live` back to the previous version.
+3. checks the public address with `scripts/remote_check.py`: the server lists both tools and looks up 1.4.3;
+4. if that passes, checks the page: headless Chromium opens `https://a11y.<domain>/?url=https://a11y.<domain>/`,
+   so the page scans its own address, and waits for the results. This uses one of the 10 scans a minute and one
+   of the 100 a day (if the day's are used up, it passes with a warning);
+5. if either check fails, points `live` back to the previous version and checks it again. A version older than
+   the scan page gets only the tool check, with `get_criterion` alone.
 
 Deployments run one at a time. If several merges queue up, the most recent one is deployed.
 
@@ -129,7 +151,7 @@ The deploy job fails, GitHub marks the deployment failed, and the log ends with 
 
 | Exit code | Log says | What it means | What to do |
 |---|---|---|---|
-| 1 | "Rolled back: version N is live again" | The new version failed the check. The previous one is serving | Fix the problem and merge again |
+| 1 | "Rolled back: version N is live again" | The new version failed the tool check or the page check. The previous one is serving | Fix the problem and merge again. "Page check failed" in the log means the page check |
 | 1 | "…but the previous version also failed the check" | Both versions fail. Something outside the function is wrong (domain, certificate, limits) | See [troubleshooting](#7-troubleshooting) |
 | 2 | "there is no earlier version to go back to" | The first deployment failed its check. The service is down | Fix and deploy again, or take it offline |
 | 3 | "the infrastructure update did not complete" | CloudFormation rolled the stack back. The previous version is still live | Read the stack events in the CloudFormation console |
@@ -151,6 +173,10 @@ To check the live server at any time:
 ```sh
 uv run scripts/remote_check.py --url https://a11y.<domain>/mcp --full
 ```
+
+`--full` compares both tools' descriptions and schemas with your local copy and runs the lookup scenarios; it
+never scans. To check the page too, add `--page` (needs `npm ci` and `npx playwright install chromium` in
+`web/`; it uses one scan).
 
 ## 4. Rollback
 
@@ -198,13 +224,27 @@ new subscription from the email AWS sends. The old address stops getting alerts.
 | The deploy waits a long time at the certificate | DNS validation is pending | Check that the hosted zone ID matches the domain, and that the domain's name servers are the zone's |
 | The check fails with "could not reach the server" | DNS for the new address hasn't spread yet, or the custom domain isn't mapped | Wait a few minutes and run `remote_check.py` again |
 | Setup step 2 fails on the OIDC provider | GitHub's provider already exists in the account | Run `--setup --existing-oidc-provider` |
+| The deploy log says "Page check failed" | The page didn't show results for a scan of its own address: the page isn't served, the scan failed, or the scanner was busy | Open the address the log names in a browser. If the scanner was busy, wait a minute and run `remote_check.py --page`. Otherwise read the function logs for the `scan_page` line |
+| Every scan fails with "a problem on our side", and the logs show `engine_error` with a browser launch error | Chromium can't start in the function: a missing system library, too little memory, or a changed flag | Run `docker build` and `docker run --read-only --tmpfs /tmp <image> a11y-audit --self-test` locally; it scans a test page with the real browser. Check the function's memory is 2,048 MB |
+| Every scan fails with "a problem on our side", and the logs show `limit_unavailable` | The function can't read or write the scan-limit table: it was deleted, or the role lost its permission. Scans fail closed on purpose | Check that the table `a11y-audit-scan-limit` exists and that the function's environment has `A11Y_SCAN_LIMIT_TABLE`. Deploy again to restore both |
+| Scans report "busy" | 10 scans started in the last minute, from anyone | Wait a minute. The limit is shared by the page and the MCP tool |
+| Scans say "today's 100 scans" are used | The daily cap (FR-014a) is reached | Wait until midnight UTC. The deploy's page check still passes, with a warning that the scan itself wasn't checked; run `remote_check.py --page` the next day to check it |
+| The page shows "The scan service isn't responding", and the browser console shows 403 from `/mcp` | The request's `Origin` isn't the page's own address. The server accepts browser requests only from `https://a11y.<domain>` | Open the page at the custom address, not the `execute-api` one or a copy served elsewhere |
 
 Logs are in CloudWatch Logs, in `/aws/lambda/a11y-audit`, kept for 30 days. Each tool call is one JSON line with
-its outcome and timing. The query text is never logged.
+its outcome and timing. The query text is never logged. A scan's line adds the reason, the host name (not for
+refused addresses), the bytes loaded and the counts of failures; never the path, query, title or markup of the
+page.
 
 ## 8. Costs and alerts
 
-At one or two sessions a day, the service costs about $0.05 to $0.40 a month. The [cost estimate in the
+At one or two sessions a day, the service costs about $0.05 to $0.40 a month. Scans add little at demo use:
+about 25 seconds at 2 GB each at most, and the scan-limit table costs under a cent a month (feature 004 research
+R12). The daily cap of 100 scans bounds the worst case: if someone uses every scan every day, that's about 3,000
+scans a month, roughly $0.40 to $2 of function time. Without the cap, keeping the minute's limit full all month
+would cost roughly $60 to $290. The budget alerts at $1 and $5 still apply; if one fires, check the logs for
+`scan_daily_limit` events. To change the cap, edit `scans_per_day` in `src/a11y_audit/domain/scan/limits.py` and
+the daily message in `messages.py`. The [cost estimate in the
 research notes](../specs/002-lambda-deployment/research.md#r8-logs-metrics-alerts-and-budget-fr-005-fr-013-fr-014-clarification-q3)
 breaks this down.
 

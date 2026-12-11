@@ -1,0 +1,6 @@
+{
+  "empty": "Enter the address of a web page to scan, such as https://example.com.",
+  "tooLong": "The address is too long. Enter at most 2,000 characters.",
+  "maxLength": 2000,
+  "busy": "The scanner is busy: it allows 10 scans a minute for everyone. Try again in a few seconds."
+}

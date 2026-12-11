@@ -158,6 +158,16 @@ def test_i15_execution_policy(access: Template) -> None:
     assert "arn:aws:route53:::hostedzone/*" not in resources
 
 
+def test_i15_scan_limit_table_only(access: Template) -> None:
+    """Feature 004 (ADR-0008): CloudFormation may manage the one scan-limit table, by exact name, and read no data."""
+    [policy] = access.find_resources("AWS::IAM::ManagedPolicy").values()
+    [statement] = [s for s in policy["Properties"]["PolicyDocument"]["Statement"] if s.get("Sid") == "ScanLimitTable"]
+    assert as_list(statement["Resource"]) == [f"arn:aws:dynamodb:{ARN}:table/a11y-audit-scan-limit"]
+    actions = set(as_list(statement["Action"]))
+    assert all(a.startswith("dynamodb:") and "*" not in a for a in actions)
+    assert actions.isdisjoint({"dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Query", "dynamodb:Scan"})
+
+
 def test_i15_api_gateway_service_linked_role(access: Template) -> None:
     [policy] = access.find_resources("AWS::IAM::ManagedPolicy").values()
     [statement] = [
