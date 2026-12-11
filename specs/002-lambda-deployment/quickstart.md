@@ -60,7 +60,7 @@ Below, `URL=https://a11y.<your domain>/mcp`.
 | 9 | Logs and metrics | CloudWatch Logs Insights on `/aws/lambda/a11y-audit`: `filter event="tool_call"`. Metrics: `A11yAudit` › `Latency`, `Errors` | A line for each call from scenario 1, with no query text; metrics visible; retention 30 days | US3 #5, FR-013 |
 | 10 | Error alert | Watch your inbox during scenario 12: the broken version answers the check with 5xx. Also check after scenario 5 | An email within 1 hour of scenario 12. None after scenario 5's 429s | FR-014, SC-009 |
 | 11 | Automatic deploy | Merge a PR that adds a line to the server's `INSTRUCTIONS` | Live within 15 minutes; `tools/list` instructions show the line; the GitHub deployment shows success | US3 #2, SC-008 |
-| 12 | Failed check rolls back | On a throwaway branch merged to `main`, break the data hash, merge, then revert | The deploy job fails; `$URL` keeps answering with the previous version; the alias shows the old version | US3 #3 and #6, FR-012 |
+| 12 | Failed check rolls back | On a throwaway branch, make the server exit at startup only when `AWS_LAMBDA_FUNCTION_NAME` is set; merge it, then merge its revert. (A broken data hash or container fails CI, so it never deploys) | The deploy job fails; `$URL` answers with the previous version again; the alias shows the old version | US3 #3 and #6, FR-012 |
 | 13 | Fork PRs cannot deploy | Check the role's trust policy, and the infra test `I-14` | `sub` is limited to `environment:production` | Edge cases |
 | 14 | Offline and back | Set `SERVICE_ONLINE=false` and run Deploy by hand; time it; then set it back to `true` | All requests get 429 within 5 minutes; normal again after re-enabling | US2 #4, FR-011 |
 | 15 | Removal | `scripts/deploy.py --destroy` plus the runbook cleanup; then `aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=a11y-audit` | Empty list; the hosted zone's other records are unchanged | US3 #7, SC-006 |
@@ -96,7 +96,9 @@ Recorded against `https://a11y.<domain>/mcp`, region us-east-1. Scenarios not li
 | 7 | Pass | Reserved concurrency 10 |
 | 8 | Pass | `a11y-audit-monthly`: $5 monthly, notifications at 20% actual, 100% forecast and 100% actual, sent to the alerts topic. The alert email subscription is confirmed |
 | 9 | Pass | `tool_call` lines for each call (found, not_found, multiple_matches, invalid_input), no query text in them; `A11yAudit` metrics `Latency` and `Errors`, by tool and overall; log retention 30 days |
-| 10 | Partly | No error alert after scenario 5's 429s: all three alarms are OK. The scenario 12 half is still to do |
+| 10 | Pass | No alert after scenario 5's 429s: all three alarms stayed OK. During scenario 12, `a11y-audit-server-errors` went to ALARM at 00:38 UTC, about 2 minutes after the deploy job started |
+| 11 | Partly | Merges deploy themselves: PR #5 in 2 min 22 s, #6 in 2 min 6 s, #8 in 2 min 33 s, from merge to a passing check. The `INSTRUCTIONS` change is still to do, and SC-008 needs 10 merges |
+| 12 | Pass | PR #7 (the drill) deployed version 7, which failed the check 4 times. `deploy.py`, running as the GitHub role, pointed `live` back to version 6, and the second check passed. The job ended failed, as designed. PR #8 reverted the drill and deployed version 8 |
 | 13 | Pass | The role trusts only `repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:production` (GitHub's immutable subject) and audience `sts.amazonaws.com`. Two deploys from `main` assumed it |
 
 Findings from bringing the service up, each fixed:
