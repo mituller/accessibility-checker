@@ -224,7 +224,7 @@ contract tests keep running unchanged. New test IDs (A, O, G, I, P, Q, B, K) are
   Research R6, R14; FR-007, FR-008.
 - [X] T043 [US3] Run `uv run pytest`, `uv run pytest -m container`, ruff, pyright and `cdk synth` locally to reproduce the new CI sequence, and fix failures
 - [ ] T044 [US3] *(owner)* Run `scripts/deploy.py --setup` with administrator credentials (replacing T024's default bootstrap policy with the scoped one), create the GitHub environment `production` (main only, secrets and variables per contracts/deployment-config.md), and confirm the deploy job succeeds on the first merge (quickstart §2 steps 2–4). Time the whole setup from the first command to the first successful automatic deploy and record it in the quickstart "Results" section (SC-005: under 45 minutes)
-- [ ] T045 [US3] *(owner)* Validate quickstart scenarios 9 to 13 (logs and metrics, error alert, automatic deploy within 15 minutes, failed check rolls back, fork-PR trust) and record SC-008's 10 merges and their times in the quickstart "Results" section
+- [X] T045 [US3] *(owner)* Validate quickstart scenarios 9 to 13 (logs and metrics, error alert, automatic deploy within 15 minutes, failed check rolls back, fork-PR trust) and record SC-008's 10 merges and their times in the quickstart "Results" section
 
 **Checkpoint**: Merges deploy themselves, failures roll back, and the owner is alerted.
 
