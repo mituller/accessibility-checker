@@ -1,4 +1,4 @@
-"""The server's container image (plan Test Plan K-01 to K-06; research R10). Needs Docker: `pytest -m container`."""
+"""The server's container image (feature 002 K-01 to K-06; feature 003 K-07, K-08). Needs Docker: `-m container`."""
 
 import json
 import shutil
@@ -8,6 +8,7 @@ import uuid
 from collections.abc import Iterator
 from pathlib import Path
 
+import httpx2
 import pytest
 
 from http_server import call_tool_request, free_port, post
@@ -111,3 +112,29 @@ def test_k06_startup_log_line(container: tuple[str, str]) -> None:
     assert len(startup) == 1
     assert startup[0]["wcag_version"] == "2.2"
     assert len(startup[0]["data_sha256"]) == 64
+
+
+# --- Feature 003: the lookup page in the image -------------------------------------------------------------------
+
+
+def test_k07_serves_the_page(container: tuple[str, str]) -> None:
+    url, _ = container
+    response = httpx2.get(f"{url}/", headers={"Host": PUBLIC_HOST}, timeout=10)
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "text/html; charset=utf-8"
+    assert response.headers["content-encoding"] == "gzip"
+    csp = response.headers["content-security-policy"]
+    assert csp.startswith("default-src 'none'; script-src 'sha256-")
+    assert "style-src 'sha256-" in csp
+    assert "<title>WCAG lookup</title>" in response.text
+    assert "This page needs JavaScript." in response.text
+    assert len(response.content) < 400 * 1024
+
+
+def test_k08_browser_call_from_the_page_origin(container: tuple[str, str]) -> None:
+    url, _ = container
+    allowed = post(url, call_tool_request("1.4.3"), host=PUBLIC_HOST, origin=f"https://{PUBLIC_HOST}")
+    assert allowed.status_code == 200
+    assert allowed.json()["result"]["structuredContent"]["criterion"]["number"] == "1.4.3"
+    refused = post(url, call_tool_request("1.4.3"), host=PUBLIC_HOST, origin="https://evil.example")
+    assert refused.status_code == 403

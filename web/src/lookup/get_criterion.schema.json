@@ -1,0 +1,223 @@
+{
+  "properties": {
+    "outcome": {
+      "enum": [
+        "found",
+        "multiple_matches",
+        "not_found"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "query": {
+      "title": "Query",
+      "type": "string"
+    },
+    "criterion": {
+      "anyOf": [
+        {
+          "properties": {
+            "number": {
+              "title": "Number",
+              "type": "string"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "short_id": {
+              "title": "Short Id",
+              "type": "string"
+            },
+            "level": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "A",
+                    "AA",
+                    "AAA"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            },
+            "status": {
+              "enum": [
+                "current",
+                "obsolete"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "versions": {
+              "items": {
+                "enum": [
+                  "2.0",
+                  "2.1",
+                  "2.2"
+                ],
+                "type": "string"
+              },
+              "title": "Versions",
+              "type": "array"
+            },
+            "text": {
+              "title": "Text",
+              "type": "string"
+            },
+            "notes": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Notes",
+              "type": "array"
+            },
+            "defined_terms": {
+              "items": {
+                "properties": {
+                  "term": {
+                    "title": "Term",
+                    "type": "string"
+                  },
+                  "url": {
+                    "title": "Url",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "term",
+                  "url"
+                ],
+                "title": "DefinedTermOut",
+                "type": "object"
+              },
+              "title": "Defined Terms",
+              "type": "array"
+            },
+            "understanding_url": {
+              "title": "Understanding Url",
+              "type": "string"
+            }
+          },
+          "required": [
+            "number",
+            "name",
+            "short_id",
+            "level",
+            "status",
+            "versions",
+            "text",
+            "notes",
+            "defined_terms",
+            "understanding_url"
+          ],
+          "title": "CriterionOut",
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "matches": {
+      "items": {
+        "properties": {
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "AA",
+                  "AAA"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "status": {
+            "enum": [
+              "current",
+              "obsolete"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "name",
+          "level",
+          "status"
+        ],
+        "title": "MatchOut",
+        "type": "object"
+      },
+      "title": "Matches",
+      "type": "array"
+    },
+    "source": {
+      "properties": {
+        "standard": {
+          "const": "Web Content Accessibility Guidelines (WCAG)",
+          "default": "Web Content Accessibility Guidelines (WCAG)",
+          "title": "Standard",
+          "type": "string"
+        },
+        "wcag_version": {
+          "title": "Wcag Version",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "retrieved": {
+          "title": "Retrieved",
+          "type": "string"
+        },
+        "license_url": {
+          "title": "License Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "wcag_version",
+        "source_url",
+        "retrieved",
+        "license_url"
+      ],
+      "title": "SourceOut",
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcome",
+    "message",
+    "query",
+    "criterion",
+    "matches",
+    "source"
+  ],
+  "title": "LookupOut",
+  "type": "object"
+}

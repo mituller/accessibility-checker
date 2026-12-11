@@ -5,6 +5,7 @@ import threading
 import time
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any
 
 import httpx2
@@ -23,10 +24,13 @@ def free_port() -> int:
 
 
 @contextmanager
-def running_server(environ: Mapping[str, str] | None = None) -> Iterator[str]:
-    """Yield the base URL (`http://127.0.0.1:<port>`) of a server built exactly as `main()` builds it."""
+def running_server(environ: Mapping[str, str] | None = None, web_dir: Path | None = None) -> Iterator[str]:
+    """Yield the base URL (`http://127.0.0.1:<port>`) of a server built exactly as `main()` builds it.
+
+    `web_dir` is the folder holding the built lookup page (feature 003); by default, none.
+    """
     options = http_options(environ or {})
-    asgi = create_app().http_app(**options)
+    asgi = create_app(web_dir=web_dir).http_app(**options)
     port = free_port()
     server = uvicorn.Server(uvicorn.Config(asgi, host="127.0.0.1", port=port, log_level="warning", lifespan="on"))
     thread = threading.Thread(target=server.run, daemon=True)
@@ -62,8 +66,12 @@ def call_tool_request(query: str, request_id: int = 2) -> dict[str, Any]:
     return rpc("tools/call", {"name": "get_criterion", "arguments": {"query": query}}, request_id)
 
 
-def post(url: str, body: dict[str, Any], host: str | None = None, timeout: float = 10) -> httpx2.Response:
+def post(
+    url: str, body: dict[str, Any], host: str | None = None, timeout: float = 10, origin: str | None = None
+) -> httpx2.Response:
     headers = {"Accept": ACCEPT, "Content-Type": "application/json", "MCP-Protocol-Version": PROTOCOL_VERSION}
     if host is not None:
         headers["Host"] = host
+    if origin is not None:
+        headers["Origin"] = origin
     return httpx2.post(f"{url}/mcp", json=body, headers=headers, timeout=timeout)

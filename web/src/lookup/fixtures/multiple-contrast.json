@@ -1,0 +1,33 @@
+{
+  "outcome": "multiple_matches",
+  "message": "3 success criteria match \"contrast\". Look up one by number.",
+  "query": "contrast",
+  "criterion": null,
+  "matches": [
+    {
+      "number": "1.4.3",
+      "name": "Contrast (Minimum)",
+      "level": "AA",
+      "status": "current"
+    },
+    {
+      "number": "1.4.6",
+      "name": "Contrast (Enhanced)",
+      "level": "AAA",
+      "status": "current"
+    },
+    {
+      "number": "1.4.11",
+      "name": "Non-text Contrast",
+      "level": "AA",
+      "status": "current"
+    }
+  ],
+  "source": {
+    "standard": "Web Content Accessibility Guidelines (WCAG)",
+    "wcag_version": "2.2",
+    "source_url": "https://www.w3.org/WAI/WCAG22/wcag.json",
+    "retrieved": "2026-12-09",
+    "license_url": "https://www.w3.org/copyright/document-license-2023/"
+  }
+}

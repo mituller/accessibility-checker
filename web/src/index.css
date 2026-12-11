@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@import "shadcn/tailwind.css";
+
+/*
+ * Theme tokens. Light and dark follow the visitor's system setting (prefers-color-scheme).
+ * Every text color meets 4.5:1 and every border, icon and focus color meets 3:1 against the
+ * background it sits on, in both schemes. src/theme.test.ts checks these pairs.
+ */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-error-border: var(--error-border);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+}
+
+:root {
+  color-scheme: light dark;
+  --radius: 0.5rem;
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --primary: #1a1a1a;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f2;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f2f2f2;
+  --muted-foreground: #525252;
+  --accent: #ebebeb;
+  --accent-foreground: #1a1a1a;
+  --destructive: #b91c1c;
+  --border: #757575;
+  --input: #6b6b6b;
+  --ring: #1d4ed8;
+  --link: #1d4ed8;
+  --error: #991b1b;
+  --error-bg: #fef2f2;
+  --error-border: #b91c1c;
+  --warning: #7c2d12;
+  --warning-bg: #fffbeb;
+  --warning-border: #b45309;
+  --success: #14532d;
+  --success-bg: #f0fdf4;
+  --success-border: #15803d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121212;
+    --foreground: #f5f5f5;
+    --card: #121212;
+    --card-foreground: #f5f5f5;
+    --primary: #f5f5f5;
+    --primary-foreground: #121212;
+    --secondary: #262626;
+    --secondary-foreground: #f5f5f5;
+    --muted: #262626;
+    --muted-foreground: #b3b3b3;
+    --accent: #2e2e2e;
+    --accent-foreground: #f5f5f5;
+    --destructive: #f87171;
+    --border: #8c8c8c;
+    --input: #9a9a9a;
+    --ring: #93c5fd;
+    --link: #93c5fd;
+    --error: #fecaca;
+    --error-bg: #2a1414;
+    --error-border: #f87171;
+    --warning: #fde68a;
+    --warning-bg: #2a2210;
+    --warning-border: #f59e0b;
+    --success: #bbf7d0;
+    --success-bg: #0f2418;
+    --success-border: #4ade80;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Focus is always visible: a 2px outline at 3:1 or more, offset from the element (WCAG 2.4.7, 2.4.13). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  a {
+    color: var(--link);
+    text-decoration-line: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  /* Long words and URLs wrap, so nothing scrolls sideways at 320 CSS pixels (WCAG 1.4.10). */
+  main,
+  footer {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Forced colors (Windows high contrast): keep borders and focus outlines visible. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
+  }
+
+  [data-slot="status-message"],
+  [data-slot="input"],
+  [data-slot="button"] {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Reduced motion: no spinner rotation and no transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

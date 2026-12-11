@@ -48,8 +48,45 @@ jobs:
           --context alertEmail=alerts@example.com
           --context version=0000000000000000000000000000000000000000
 
+  web:
+    # The lookup page (feature 003). x64, because Microsoft Edge isn't available for Linux on ARM, and the
+    # end-to-end tests run in Chromium, Firefox, WebKit and Edge (SC-002). Same order as the Python checks:
+    # lint, type check, unit tests, then the build and the end-to-end tests. Add `web` to the main ruleset's
+    # required checks.
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # uv runs the Python server that the end-to-end tests load the built page from.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          uv sync --locked
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit and component tests
+        run: npm test
+      - name: Build (fails over the size budget)
+        run: npm run build
+      - name: Install the test browsers
+        run: npx playwright install --with-deps chromium firefox webkit msedge
+      - name: End-to-end tests in Chromium, Firefox, WebKit and Edge
+        run: npx playwright test
+        env:
+          CI: "true"
+
   deploy:
-    needs: check
+    needs: [check, web]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     # arm64, so `cdk deploy` builds the arm64 image natively instead of through emulation.
     runs-on: ubuntu-24.04-arm
@@ -70,9 +107,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: infra/package-lock.json
+          cache-dependency-path: |
+            infra/package-lock.json
+            web/package-lock.json
       - name: Install the CDK CLI
         run: npm ci --prefix infra
+      # The deploy's page check (feature 003, research R9) opens the live page in headless Chromium.
+      - name: Install the page check
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
       - name: Check Docker
         run: docker version
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2

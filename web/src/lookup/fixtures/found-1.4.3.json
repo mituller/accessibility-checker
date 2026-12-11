@@ -1,0 +1,54 @@
+{
+  "outcome": "found",
+  "message": "Found success criterion 1.4.3 Contrast (Minimum).",
+  "query": "1.4.3",
+  "criterion": {
+    "number": "1.4.3",
+    "name": "Contrast (Minimum)",
+    "short_id": "contrast-minimum",
+    "level": "AA",
+    "status": "current",
+    "versions": [
+      "2.0",
+      "2.1",
+      "2.2"
+    ],
+    "text": "The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for the following:\n\n- Large Text: Large-scale text and images of large-scale text have a contrast ratio of at least 3:1;\n- Incidental: Text or images of text that are part of an inactive user interface component, that are pure decoration, that are not visible to anyone, or that are part of a picture that contains significant other visual content, have no contrast requirement.\n- Logotypes: Text that is part of a logo or brand name has no contrast requirement.",
+    "notes": [],
+    "defined_terms": [
+      {
+        "term": "text",
+        "url": "https://www.w3.org/TR/WCAG22/#dfn-text"
+      },
+      {
+        "term": "images of text",
+        "url": "https://www.w3.org/TR/WCAG22/#dfn-images-of-text"
+      },
+      {
+        "term": "contrast ratio",
+        "url": "https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio"
+      },
+      {
+        "term": "Large-scale",
+        "url": "https://www.w3.org/TR/WCAG22/#dfn-large-scale"
+      },
+      {
+        "term": "user interface component",
+        "url": "https://www.w3.org/TR/WCAG22/#dfn-user-interface-components"
+      },
+      {
+        "term": "pure decoration",
+        "url": "https://www.w3.org/TR/WCAG22/#dfn-pure-decoration"
+      }
+    ],
+    "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+  },
+  "matches": [],
+  "source": {
+    "standard": "Web Content Accessibility Guidelines (WCAG)",
+    "wcag_version": "2.2",
+    "source_url": "https://www.w3.org/WAI/WCAG22/wcag.json",
+    "retrieved": "2026-12-09",
+    "license_url": "https://www.w3.org/copyright/document-license-2023/"
+  }
+}
