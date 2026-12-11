@@ -1,7 +1,8 @@
 # a11y-audit
 
-An MCP server that helps people and AI agents find, understand and fix accessibility issues against the
-Web Content Accessibility Guidelines (WCAG).
+"a11y" is a common short form of "accessibility": the "a", 11 letters, then the "y". This is an MCP server that
+helps people and AI agents find, understand and fix accessibility issues against the Web Content Accessibility
+Guidelines (WCAG).
 
 The first tool, `get_criterion`, looks up a WCAG 2.2 success criterion and returns the exact W3C wording,
 its level, the WCAG versions that include it, and a link to the W3C explanation of the criterion.
