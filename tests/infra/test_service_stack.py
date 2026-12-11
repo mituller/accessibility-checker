@@ -1,4 +1,4 @@
-"""Service stack (plan Test Plan I-01 to I-13, I-17, I-19, I-21). Synthesized with placeholder config."""
+"""Service stack (feature 002 I-01 to I-13, I-17, I-19, I-21; feature 003 I-22, I-23). Placeholder config."""
 
 import json
 from typing import Any
@@ -52,9 +52,16 @@ def test_i02_version_and_alias(service: Template) -> None:
     assert alias["FunctionVersion"] == {"Fn::GetAtt": [version_id, "Version"]}
 
 
+def route_props(service: Template) -> dict[str, dict[str, Any]]:
+    """Each API route's properties, by route key."""
+    return {
+        r["Properties"]["RouteKey"]: r["Properties"] for r in resources(service, "AWS::ApiGatewayV2::Route").values()
+    }
+
+
 def test_i03_single_route_to_alias(service: Template) -> None:
-    route = props(service, "AWS::ApiGatewayV2::Route")
-    assert route["RouteKey"] == "ANY /mcp"
+    routes = route_props(service)
+    route = routes["ANY /mcp"]
     integration = props(service, "AWS::ApiGatewayV2::Integration")
     assert integration["IntegrationType"] == "AWS_PROXY"
     assert integration["TimeoutInMillis"] == 29000
@@ -304,3 +311,29 @@ def test_i12_certificate_alarm(service: Template) -> None:
 
 def test_three_alarms_only(service: Template) -> None:
     assert len(alarms(service)) == 3
+
+
+# --- Feature 003 -------------------------------------------------------------------------------------------------
+
+
+def test_i22_page_route(service: Template) -> None:
+    routes = route_props(service)
+    assert set(routes) == {"ANY /mcp", "GET /"}  # nothing else: other paths and methods get API Gateway's 404
+    integration_id = only(service, "AWS::ApiGatewayV2::Integration")[0]  # one integration, to the live alias
+    for route in routes.values():
+        assert route["Target"] == {"Fn::Join": ["", ["integrations/", {"Ref": integration_id}]]}
+        assert route.get("AuthorizationType", "NONE") == "NONE"
+    permissions = resources(service, "AWS::Lambda::Permission")
+    alias_id = only(service, "AWS::Lambda::Alias")[0]
+    for permission in permissions.values():
+        assert permission["Properties"]["FunctionName"] == {"Ref": alias_id}
+        assert permission["Properties"]["Action"] == "lambda:InvokeFunction"
+    assert len(permissions) == 2  # one per route, each scoped to its route's path
+
+
+def test_i23_limits_unchanged(service: Template) -> None:
+    settings = props(service, "AWS::ApiGatewayV2::Stage")["DefaultRouteSettings"]
+    assert (settings["ThrottlingRateLimit"], settings["ThrottlingBurstLimit"]) == (1, 10)
+    assert props(service, "AWS::Lambda::Function")["ReservedConcurrentExecutions"] == 10
+    assert len(alarms(service)) == 3
+    assert "RouteSettings" not in props(service, "AWS::ApiGatewayV2::Stage")  # no per-route limits for the page

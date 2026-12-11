@@ -1,7 +1,8 @@
-"""remote_check.py and burst_check.py (plan Test Plan Q-01 to Q-04, B-01 to B-03)."""
+"""remote_check.py and burst_check.py (feature 002 Q-01 to Q-04, B-01 to B-03; feature 003 Q-05, Q-06)."""
 
 import asyncio
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping, Sequence
+from pathlib import Path
 
 import httpx2
 import pytest
@@ -52,6 +53,66 @@ def test_q04_full_comparison(mcp_url: str, capsys: pytest.CaptureFixture[str], m
     monkeypatch.setattr(remote_check, "FULL_PACE_SECONDS", 0)
     assert remote_check.main(["--url", mcp_url, "--retries", "1", "--full"]) == 0
     assert "all 10 scenarios match" in capsys.readouterr().out
+
+
+# --- remote_check --page (feature 003, research R9) ---------------------------------------------------------------
+
+
+class FakeRunner:
+    def __init__(self, *exits: int) -> None:
+        self.exits = list(exits)
+        self.calls: list[tuple[list[str], dict[str, str], Path]] = []
+
+    def __call__(self, command: Sequence[str], env: Mapping[str, str], cwd: Path) -> int:
+        self.calls.append((list(command), dict(env), cwd))
+        return self.exits.pop(0)
+
+
+def test_q05_page_check_runs_live_spec() -> None:
+    runner = FakeRunner(0)
+    passed, message = remote_check.page_check("https://a11y.example.com/mcp", runner=runner, sleep=lambda _: None)
+    assert passed
+    [(command, env, cwd)] = runner.calls
+    assert command == ["npx", "playwright", "test", "e2e/live-check.spec.ts", "--project=chromium"]
+    assert env["BASE_URL"] == "https://a11y.example.com"
+    assert cwd == remote_check.WEB_DIR
+    assert "Page check passed" in message
+    assert "1.4.3" in message
+
+
+def test_q05_page_check_retries_then_passes() -> None:
+    sleeps: list[float] = []
+    runner = FakeRunner(1, 0)
+    passed, _ = remote_check.page_check("https://a11y.example.com/mcp", runner=runner, delay=3, sleep=sleeps.append)
+    assert passed
+    assert len(runner.calls) == 2
+    assert sleeps == [3]
+
+
+def test_q06_page_check_fails() -> None:
+    runner = FakeRunner(1, 1, 1)
+    passed, message = remote_check.page_check(
+        "https://a11y.example.com/mcp", runner=runner, retries=3, sleep=lambda _: None
+    )
+    assert not passed
+    assert "Page check failed after 3 attempts" in message
+    assert "1.4.3" in message
+
+
+def test_q06_main_with_page(mcp_url: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    results = iter([(False, "Page check failed after 3 attempts: reason.")])
+    monkeypatch.setattr(remote_check, "page_check", lambda url: next(results))
+    assert remote_check.main(["--url", mcp_url, "--retries", "1", "--page"]) == 1
+    assert "Page check failed" in capsys.readouterr().out
+
+
+def test_serves_page(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text("<!doctype html><title>x</title>", encoding="utf-8")
+    with running_server(web_dir=tmp_path) as url:
+        assert remote_check.serves_page(f"{url}/mcp") is True
+    with running_server() as url:
+        assert remote_check.serves_page(f"{url}/mcp") is False
+    assert remote_check.serves_page(f"http://127.0.0.1:{free_port()}/mcp") is False
 
 
 # --- burst_check (US2) -------------------------------------------------------------------------------------------

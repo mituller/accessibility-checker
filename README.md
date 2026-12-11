@@ -52,6 +52,27 @@ hosted server logs each tool call's outcome and timing, but never the text you l
 
 To run your own copy, see [the deployment runbook](docs/deploy.md).
 
+## Use the web page
+
+The hosted server also has a web page for people, at `https://a11y.<domain>/`. Type a success criterion number
+or name, such as `1.4.3` or `focus visible`, and the page shows the same answer the tool gives: the exact W3C
+wording, the level, the WCAG versions, and a link to the W3C explanation. When several criteria match, it lists
+them to choose from.
+
+Each search has its own address, `https://a11y.<domain>/?q=<text>`, which you can share or bookmark. Back and
+forward go through earlier searches. The page meets WCAG 2.2 AA, works by keyboard and with screen readers, and
+follows your light or dark mode setting. It uses no cookies and stores nothing in your browser. It needs
+JavaScript; without it, the page explains how to use the MCP server instead.
+
+To run the page on your own computer, build it and start the server:
+
+```bash
+(cd web && npm ci && npm run build)
+A11Y_WEB_DIR=web/dist uv run a11y-audit --transport http
+```
+
+Then open `http://127.0.0.1:8000/`.
+
 ## The `get_criterion` tool
 
 `get_criterion` takes one input, `query`, of 1 to 200 characters. The query can be:
@@ -97,6 +118,20 @@ uv run ruff format --check .
 uv run pyright
 uv run pytest
 ```
+
+The web page has its own checks, in `web/` (Node.js 22):
+
+```bash
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium firefox webkit msedge
+npx playwright test
+```
+
+The browser tests start the server themselves, so `uv` must be installed.
 
 Before a release, check that all Understanding links still work. This needs a network connection, so CI does
 not run it:

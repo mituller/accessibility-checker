@@ -5,7 +5,9 @@ This runbook covers running the a11y-audit MCP server on AWS Lambda behind a cus
 design is in [the feature 002 plan](../specs/002-lambda-deployment/plan.md). The decisions behind it are in
 [ADR-0002, public access with throttling](adr/0002-public-access-with-throttling.md),
 [ADR-0004, the Lambda Web Adapter](adr/0004-lambda-web-adapter.md) and
-[ADR-0005, deploying from GitHub with OIDC](adr/0005-deploy-from-github-with-oidc.md).
+[ADR-0005, deploying from GitHub with OIDC](adr/0005-deploy-from-github-with-oidc.md). The same function also serves
+the lookup web page at `https://a11y.<domain>/` ([feature 003](../specs/003-lookup-web-frontend/plan.md),
+[ADR-0006](adr/0006-web-frontend.md)).
 
 None of the values below (account, domain, hosted zone, email) are stored in the repository. You supply them each
 time you deploy.
@@ -33,6 +35,13 @@ Install the CDK CLI once per checkout:
 
 ```sh
 npm ci --prefix infra
+```
+
+To deploy by hand, also install the page check, which opens the web page in Chromium:
+
+```sh
+npm ci --prefix web
+(cd web && npx playwright install chromium)
 ```
 
 ### Inputs
@@ -112,12 +121,17 @@ forks, can't use it.
 
 ### Automatic deploys
 
-After a pull request merges into `main`, the `check` job runs, then the `deploy` job. The deploy job:
+After a pull request merges into `main`, two jobs run side by side: `check` (the Python checks) and `web` (the web
+page's lint, type check, unit tests, build and browser tests in Chromium, Firefox, WebKit and Edge). When both
+pass, the `deploy` job runs. It:
 
 1. reads the version the `live` alias points to now;
 2. runs `cdk deploy` with the merged commit as the version;
-3. checks the public address with `scripts/remote_check.py`;
-4. if the check fails, points `live` back to the previous version.
+3. checks the tool at the public address with `scripts/remote_check.py`;
+4. if that passes, checks the page: it opens `https://a11y.<domain>/?q=1.4.3` in Chromium and waits for
+   1.4.3 Contrast (Minimum) to show;
+5. if either check fails, points `live` back to the previous version and checks it again. The page check is
+   repeated only if the previous version serves the page; versions from before feature 003 don't.
 
 Deployments run one at a time. If several merges queue up, the most recent one is deployed.
 
@@ -129,7 +143,7 @@ The deploy job fails, GitHub marks the deployment failed, and the log ends with 
 
 | Exit code | Log says | What it means | What to do |
 |---|---|---|---|
-| 1 | "Rolled back: version N is live again" | The new version failed the check. The previous one is serving | Fix the problem and merge again |
+| 1 | "Rolled back: version N is live again" | The new version failed the tool check or the page check. The previous one is serving | Fix the problem and merge again. A line starting "Page check failed" means the tool worked but the page didn't |
 | 1 | "…but the previous version also failed the check" | Both versions fail. Something outside the function is wrong (domain, certificate, limits) | See [troubleshooting](#7-troubleshooting) |
 | 2 | "there is no earlier version to go back to" | The first deployment failed its check. The service is down | Fix and deploy again, or take it offline |
 | 3 | "the infrastructure update did not complete" | CloudFormation rolled the stack back. The previous version is still live | Read the stack events in the CloudFormation console |
@@ -151,6 +165,8 @@ To check the live server at any time:
 ```sh
 uv run scripts/remote_check.py --url https://a11y.<domain>/mcp --full
 ```
+
+Add `--page` to check the web page too. It needs the page check installed (see [prerequisites](#1-prerequisites)).
 
 ## 4. Rollback
 
@@ -197,10 +213,13 @@ new subscription from the email AWS sends. The old address stops getting alerts.
 | Right after the first deployment, the check reports "certificate name does not match" | The new address isn't serving its own certificate yet. This takes a few minutes | The first deployment waits up to 5 minutes for this. If it still fails, wait and run `uv run scripts/remote_check.py --url https://<host>/mcp`, then deploy again |
 | The deploy waits a long time at the certificate | DNS validation is pending | Check that the hosted zone ID matches the domain, and that the domain's name servers are the zone's |
 | The check fails with "could not reach the server" | DNS for the new address hasn't spread yet, or the custom domain isn't mapped | Wait a few minutes and run `remote_check.py` again |
+| "Page check failed", but the tool check passed | The page didn't load in Lambda, its script was blocked, or it showed something other than 1.4.3 | Open `https://a11y.<domain>/?q=1.4.3` and look at the browser console. A Content Security Policy error means the page and the server's hashes differ: rebuild the image. "The page is not built" (503) means the image has no web build |
+| The page says "The lookup service isn't responding", and the browser's network panel shows 403 from `/mcp` | The request's `Origin` isn't the public address. The server only takes browser requests from `https://a11y.<domain>` | Use the custom address. A copy of the page served from another address can't call the server |
 | Setup step 2 fails on the OIDC provider | GitHub's provider already exists in the account | Run `--setup --existing-oidc-provider` |
 
 Logs are in CloudWatch Logs, in `/aws/lambda/a11y-audit`, kept for 30 days. Each tool call is one JSON line with
-its outcome and timing. The query text is never logged.
+its outcome and timing. Each request for the page is one line with `"tool": "page"`, its status and timing. The
+query text is never logged, and the page's address (`/?q=…`) isn't either.
 
 ## 8. Costs and alerts
 

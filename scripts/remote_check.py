@@ -2,19 +2,26 @@
 
 Default check: call `get_criterion("1.4.3")` and require outcome "found" for 1.4.3. Retries allow for a cold start.
 `--full`: run feature 001's quickstart scenarios 1-10 against the server and in-process, and compare them.
+`--page`: also open the lookup page at the same address in headless Chromium and look up 1.4.3 through it
+(feature 003, research R9). Needs `npm ci` and `npx playwright install chromium` in web/.
 
-Usage: uv run scripts/remote_check.py --url https://a11y.<domain>/mcp [--full]
+Usage: uv run scripts/remote_check.py --url https://a11y.<domain>/mcp [--full] [--page]
 Exit status: 0 when the check passes, 1 when it fails.
 """
 
 import argparse
 import asyncio
+import os
+import subprocess
 import sys
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
+import httpx2
 from fastmcp import Client, FastMCP
 from fastmcp.client.transports import StreamableHttpTransport
 
@@ -119,6 +126,54 @@ async def compare_full(
     return differences
 
 
+# --- The page check (feature 003) ---------------------------------------------------------------------------------
+
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+PAGE_CHECK_COMMAND = ("npx", "playwright", "test", "e2e/live-check.spec.ts", "--project=chromium")
+Runner = Callable[[Sequence[str], Mapping[str, str], Path], int]
+
+
+def _run(command: Sequence[str], env: Mapping[str, str], cwd: Path) -> int:
+    return subprocess.run(list(command), env=dict(env), cwd=cwd, check=False).returncode
+
+
+def origin_of(url: str) -> str:
+    parts = urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc}"
+
+
+def page_check(
+    url: str,
+    *,
+    retries: int = 3,
+    delay: float = 5,
+    runner: Runner = _run,
+    environ: Mapping[str, str] | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> tuple[bool, str]:
+    """Look up 1.4.3 through the page at the URL's origin, in headless Chromium. Returns (passed, message)."""
+    origin = origin_of(url)
+    env = {**(os.environ if environ is None else environ), "BASE_URL": origin}
+    for attempt in range(1, retries + 1):
+        if runner(PAGE_CHECK_COMMAND, env, WEB_DIR) == 0:
+            return True, f"Page check passed: the page at {origin}/ looked up 1.4.3 (attempt {attempt} of {retries})."
+        if attempt < retries:
+            sleep(delay)
+    return False, (
+        f"Page check failed after {retries} attempts: the page at {origin}/ did not show 1.4.3 Contrast (Minimum). "
+        "The Playwright output above has the details."
+    )
+
+
+def serves_page(url: str, timeout: float = 10) -> bool:
+    """True when `GET /` at the URL's origin answers 200 with HTML (feature 003 versions do; older ones don't)."""
+    try:
+        response = httpx2.get(f"{origin_of(url)}/", timeout=timeout)
+    except Exception:
+        return False
+    return response.status_code == 200 and response.headers.get("content-type", "").startswith("text/html")
+
+
 def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="remote_check", description=__doc__.splitlines()[0] if __doc__ else None)
     parser.add_argument("--url", required=True, help="MCP endpoint, for example https://a11y.example.com/mcp")
@@ -126,6 +181,7 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--delay", type=float, default=5, help="seconds between attempts (default 5)")
     parser.add_argument("--timeout", type=float, default=15, help="seconds per attempt (default 15)")
     parser.add_argument("--full", action="store_true", help="also compare quickstart scenarios 1-10 with a local run")
+    parser.add_argument("--page", action="store_true", help="also look up 1.4.3 through the web page (Chromium)")
     return parser.parse_args(argv)
 
 
@@ -143,6 +199,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"- {difference}")
             return 1
         print(f"Comparison passed: the tool listing and all {len(QUICKSTART_QUERIES)} scenarios match a local run.")
+    if args.page:
+        page_passed, page_message = page_check(args.url)
+        print(page_message)
+        if not page_passed:
+            return 1
     return 0
 
 

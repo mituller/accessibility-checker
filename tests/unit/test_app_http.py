@@ -1,4 +1,4 @@
-"""HTTP mode and allowed hosts (plan Test Plan A-01 to A-05; research R1, R2)."""
+"""HTTP mode, allowed hosts and allowed origins (feature 002 A-01 to A-05; feature 003 A-06 to A-09, research R3)."""
 
 from collections.abc import Iterator
 from typing import Any
@@ -76,3 +76,36 @@ def test_a05_oversized_request(local_url: str) -> None:
     assert "200 characters" in big["content"][0]["text"]
     after = result_of(post(local_url, call_tool_request("1.4.3", request_id=3)))
     assert after["structuredContent"]["outcome"] == "found"
+
+
+# Feature 003: the lookup page calls /mcp from the browser, which sends an Origin header (research R3).
+
+
+def test_http_options_allowed_origins() -> None:
+    options = http_options({ALLOWED_HOSTS_ENV: "a.example, b.example"})
+    assert options["allowed_origins"] == ["https://a.example", "https://b.example"]
+
+
+def test_a06_page_origin_allowed(guarded_url: str) -> None:
+    response = post(guarded_url, call_tool_request("1.4.3"), host=PUBLIC_HOST, origin=f"https://{PUBLIC_HOST}")
+    assert result_of(response)["structuredContent"]["criterion"]["number"] == "1.4.3"
+
+
+def test_a07_other_origin_refused(guarded_url: str) -> None:
+    response = post(guarded_url, call_tool_request("1.4.3"), host=PUBLIC_HOST, origin="https://evil.example")
+    assert response.status_code == 403
+    # Plain http on the public host is not the page's origin either.
+    plain = post(guarded_url, call_tool_request("1.4.3"), host=PUBLIC_HOST, origin=f"http://{PUBLIC_HOST}:8443")
+    assert plain.status_code == 403
+
+
+def test_a08_no_origin_unchanged(guarded_url: str) -> None:
+    assert result_of(post(guarded_url, call_tool_request("1.4.3"), host=PUBLIC_HOST))["isError"] is False
+
+
+def test_a09_allowed_hosts_unset_passes_no_origins(local_url: str) -> None:
+    assert "allowed_origins" not in http_options({})
+    host = local_url.removeprefix("http://")
+    # Local development: the page's dev server or the built page on 127.0.0.1 calls /mcp on the same origin.
+    response = post(local_url, call_tool_request("1.4.3"), host=host, origin=local_url)
+    assert result_of(response)["isError"] is False

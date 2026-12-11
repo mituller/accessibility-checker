@@ -1,0 +1,34 @@
+{
+  "outcome": "found",
+  "message": "Found success criterion 2.4.7 Focus Visible.",
+  "query": "focus visible",
+  "criterion": {
+    "number": "2.4.7",
+    "name": "Focus Visible",
+    "short_id": "focus-visible",
+    "level": "AA",
+    "status": "current",
+    "versions": [
+      "2.0",
+      "2.1",
+      "2.2"
+    ],
+    "text": "Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible.",
+    "notes": [],
+    "defined_terms": [
+      {
+        "term": "focus indicator",
+        "url": "https://www.w3.org/TR/WCAG22/#dfn-focus-indicator"
+      }
+    ],
+    "understanding_url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html"
+  },
+  "matches": [],
+  "source": {
+    "standard": "Web Content Accessibility Guidelines (WCAG)",
+    "wcag_version": "2.2",
+    "source_url": "https://www.w3.org/WAI/WCAG22/wcag.json",
+    "retrieved": "2026-12-09",
+    "license_url": "https://www.w3.org/copyright/document-license-2023/"
+  }
+}

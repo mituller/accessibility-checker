@@ -79,3 +79,10 @@ The other limits are unchanged. The warnings are added before the $5 alarm:
 **Open question:** whether API Gateway bills HTTP API requests it rejects with 429 isn't documented. It is
 measured during testing (feature 002, SC-010). If such requests are billed, add an automatic shutdown that removes
 the custom domain mapping when the traffic alarm fires.
+
+## Note (2026-12-11, feature 003)
+
+**The lookup page shares these limits.** The page at `GET /` and its lookups go through the same API Gateway
+stage, so a page load counts as 1 request and each lookup as 1 more, under the same rate, burst, concurrency,
+alarms and budget. The page retries a refused lookup once after about 2 seconds, then shows that the service is
+busy (feature 003, FR-012; ADR-0006).
