@@ -89,7 +89,7 @@ Recorded against `https://a11y.<domain>/mcp`, region us-east-1. Scenarios not li
 |---|---|---|
 | 1 | Pass | Tool listing and 10 of 10 scenarios identical. Run from the development computer, not a second one |
 | 2 | Pass | After 88 minutes idle, the whole check took 2.8 s, including starting Python; the logs show a cold start. Warm requests afterwards took 0.24 to 0.26 s |
-| 3 | Not run yet | Needs an MCP client set up with the address |
+| 3 | Pass | 2026-12-11, Claude Code 2.1.341 in a one-off run with the address in a temporary MCP config: it listed the one tool, `get_criterion`, and its answer for 1.4.3 quoted the W3C text word for word, with the Understanding link |
 | 4 | Pass | Port 80 refuses the connection; no MCP response |
 | 5 | Pass, with the limit changed from 12 to 13 | Three warm runs: 13 succeeded and 17 got 429 each time. The cold run, right after scenario 2: 11 succeeded and 19 got 429. No 5xx in any run, and the request after 60 s always succeeded. Stage limits read back as rate 1, burst 10 |
 | 6 | Pass | 404 `{"message":"Not Found"}` |
@@ -97,7 +97,7 @@ Recorded against `https://a11y.<domain>/mcp`, region us-east-1. Scenarios not li
 | 8 | Pass | `a11y-audit-monthly`: $5 monthly, notifications at 20% actual, 100% forecast and 100% actual, sent to the alerts topic. The alert email subscription is confirmed |
 | 9 | Pass | `tool_call` lines for each call (found, not_found, multiple_matches, invalid_input), no query text in them; `A11yAudit` metrics `Latency` and `Errors`, by tool and overall; log retention 30 days |
 | 10 | Pass | No alert after scenario 5's 429s: all three alarms stayed OK. During scenario 12, `a11y-audit-server-errors` went to ALARM at 00:38 UTC, about 2 minutes after the deploy job started |
-| 11 | Partly | Merges deploy themselves: PR #5 in 2 min 22 s, #6 in 2 min 6 s, #8 in 2 min 33 s, #9 in 2 min 1 s, from merge to a passing check. The `INSTRUCTIONS` change is still to do, and SC-008 needs 10 merges |
+| 11 | Partly | Merges deploy themselves: PR #5 in 2 min 22 s, #6 in 2 min 6 s, #8 in 2 min 33 s, #9 in 2 min 1 s, #10 in 2 min 15 s, from merge to a passing check. The `INSTRUCTIONS` change is still to do, and SC-008 needs 10 merges |
 | 12 | Pass | PR #7 (the drill) deployed version 7, which failed the check 4 times. `deploy.py`, running as the GitHub role, pointed `live` back to version 6, and the second check passed. The job ended failed, as designed. PR #8 reverted the drill and deployed version 8 |
 | 13 | Pass | The role trusts only `repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:production` (GitHub's immutable subject) and audience `sts.amazonaws.com`. Two deploys from `main` assumed it |
 | 14 | Pass | `SERVICE_ONLINE=false` and the workflow run by hand on 2026-12-11: the first 429 came 108 s after starting the run, and the run finished at 127 s. Then 10 of 10 requests got 429; the stage limits read back as rate 0, burst 0. With `SERVICE_ONLINE=true` and another run, the service passed its check 109 s after starting; limits back to rate 1, burst 10 |

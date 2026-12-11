@@ -123,7 +123,7 @@ contract tests keep running unchanged. New test IDs (A, O, G, I, P, Q, B, K) are
   - Check the Lambda concurrency quota.
   - Run `cdk bootstrap` with qualifier `a11yaudit` and toolkit stack `A11yAuditToolkit` (default execution policy for now; it is replaced in T044).
   - Run `uv run --group infra scripts/deploy.py`.
-- [ ] T025 [US1] *(owner)* Validate quickstart scenarios 1 to 4 and 6 against the live address (SC-001, SC-002, US1 #1–4), and record the results in specs/002-lambda-deployment/quickstart.md under a "Results" heading
+- [X] T025 [US1] *(owner)* Validate quickstart scenarios 1 to 4 and 6 against the live address (SC-001, SC-002, US1 #1–4), and record the results in specs/002-lambda-deployment/quickstart.md under a "Results" heading
 
 **Checkpoint**: The hosted server answers like the local one. Limits are not active yet, so keep the address private.
 
