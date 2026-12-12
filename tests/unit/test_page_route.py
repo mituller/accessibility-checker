@@ -67,7 +67,8 @@ def test_pg02_security_headers(page_url: str) -> None:
         "default-src 'none'; "
         f"script-src {sha256_source(SCRIPT)}; "
         f"style-src {sha256_source(STYLE)}; "
-        "connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+        "connect-src 'self'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'self'; "
+        "frame-ancestors 'none'"
     )
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["referrer-policy"] == "no-referrer"

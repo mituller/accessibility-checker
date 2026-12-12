@@ -51,7 +51,8 @@ def content_security_policy(html: str) -> str:
         "default-src 'none'; "
         f"script-src {_sources(_INLINE_SCRIPT, html)}; "
         f"style-src {_sources(_INLINE_STYLE, html)}; "
-        "connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+        "connect-src 'self'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'self'; "
+        "frame-ancestors 'none'"
     )
 
 

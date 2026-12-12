@@ -1,9 +1,10 @@
-// Fails the build when the single-file page grows past its budget (plan Performance Goals): at most 120 KB
-// gzip-compressed, which is what visitors download, and 400 KB uncompressed.
+// Fails the build when the single-file page grows past its budget (plan Performance Goals): at most 150 KB
+// gzip-compressed, which is what visitors download, and 400 KB uncompressed. Raised from 120 KB on 2026-12-12 by the
+// owner, for the bundled Inter font (about 64 KB, which doesn't compress further).
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
-const GZIP_LIMIT = 120 * 1024;
+const GZIP_LIMIT = 150 * 1024;
 const RAW_LIMIT = 400 * 1024;
 const body = readFileSync(new URL("../dist/index.html", import.meta.url));
 const gzip = gzipSync(body, { level: 9 }).length;

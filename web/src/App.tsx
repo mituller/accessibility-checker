@@ -3,6 +3,7 @@
 import { LoaderCircle } from "lucide-react";
 import { useRef, useState } from "react";
 import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/SiteHeader";
 import { LiveRegion } from "@/components/LiveRegion";
 import { RESULTS_HEADING_ID, ResultsView } from "@/components/ResultsView";
 import { ScanForm } from "@/components/ScanForm";
@@ -155,18 +156,16 @@ export function App({ scanFn }: AppProps) {
   });
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-4xl flex-col px-4 py-6 sm:px-6">
+    <div className="flex min-h-screen flex-col">
       <a
         href="#results"
         className="sr-only rounded-md bg-background px-3 py-2 focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-10"
       >
         Skip to results
       </a>
-      <header className="mb-6 border-b border-border pb-4">
-        <p className="text-lg font-semibold">a11y-audit</p>
-      </header>
-      <main className="flex-1 space-y-8">
-        <h1 className="text-3xl font-bold">Scan a web page for WCAG failures</h1>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 px-5 py-10 sm:px-8">
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Scan a web page for WCAG failures</h1>
         <ScanForm
           url={url}
           target={target}
