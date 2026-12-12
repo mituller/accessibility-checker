@@ -118,4 +118,48 @@ describe("ResultsView", () => {
     render(<ResultsView response={fixture("results-level-a")} />);
     expect(screen.getByText(/WCAG 2\.2, level A only\. Scanned/)).toBeInTheDocument();
   });
+
+  describe("colors (failures red, review yellow, no automated failures green)", () => {
+    it("marks a failed criterion red, with words and an icon", () => {
+      render(<ResultsView response={fixture("results")} />);
+      const group = screen.getByRole("region", { name: "3.1.1 Language of Page (Level A)" });
+      expect(group).toHaveClass("border-s-error-border");
+      const badge = within(group).getByText("Outcome: failed.").closest("[data-outcome]");
+      expect(badge).toHaveAttribute("data-outcome", "failed");
+      expect(badge).toHaveClass("bg-error-bg", "text-error");
+      expect(badge?.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    });
+
+    it("marks a needs-review criterion yellow, with words and an icon", () => {
+      render(<ResultsView response={fixture("results")} />);
+      const group = screen.getByRole("region", { name: "4.1.2 Name, Role, Value (Level A)" });
+      expect(group).toHaveClass("border-s-warning-border");
+      const badge = within(group).getByText("Outcome: needs human review.").closest("[data-outcome]");
+      expect(badge).toHaveClass("bg-warning-bg", "text-warning");
+      expect(badge?.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    });
+
+    it("puts each colored section's icon beside its heading, without changing the heading's name", () => {
+      render(<ResultsView response={fixture("results")} />);
+      for (const [name, color] of [
+        ["Failures", "text-error-border"],
+        ["Needs human review", "text-warning-border"],
+        ["No automated failures found", "text-success-border"],
+      ] as const) {
+        const heading = screen.getByRole("heading", { level: 3, name });
+        expect(heading.querySelector(`svg.${color}[aria-hidden='true']`)).not.toBeNull();
+      }
+      const untested = screen.getByRole("heading", { level: 3, name: "Not tested automatically" });
+      expect(untested.querySelector("svg")).toBeNull();
+    });
+
+    it("shows no automated failures in green, without claiming the page passes", async () => {
+      const { container } = render(<ResultsView response={fixture("no-failures")} />);
+      const note = container.querySelector("[data-outcome='no_automated_failures']");
+      expect(note).toHaveClass("bg-success-bg", "text-success");
+      expect(note).toHaveTextContent("No automated failures found. This doesn't mean the page meets WCAG.");
+      expect(container.textContent).not.toMatch(/\bpass(es|ed)?\b/i);
+      await expectNoAxeViolations(container);
+    });
+  });
 });
