@@ -11,8 +11,9 @@
 ## Scope Check *(mandatory)*
 
 <!--
-  Constitution Principle IV: each feature MUST be small enough to ship and demo on its own.
-  Whole-system specs are not allowed. If this section is hard to fill in, split the feature.
+  Constitution Principle IV: build what the owner asked for, keep it small enough to ship and demo on its own, and
+  keep the spec to about one page. Requirements come only from the owner's description and answers; anything else
+  goes in "Added by the author" at the end. If this section is hard to fill in, split the feature.
 -->
 
 **What ships**: [One or two sentences on the smallest useful thing this feature delivers]
@@ -20,6 +21,27 @@
 **Demo**: [How someone will see it working end to end, e.g., "An agent calls the tool on a sample page and gets findings"]
 
 **Out of scope**: [What this feature deliberately leaves for later specs]
+
+## What the Person Sees *(mandatory; owner approves before planning)*
+
+<!--
+  Constitution Principle IV. In plain words: the screens or responses, and how errors, warnings and success look
+  (color, word label and icon). For a feature with a page, the owner approves a mock-up or screenshot with sample
+  data. Leave [NEEDS OWNER APPROVAL] until they do.
+-->
+
+- [What appears, e.g., "Failures listed by criterion, each marked 'Fails' in red with an icon"]
+- **Approved by the owner**: [date, or NEEDS OWNER APPROVAL]
+
+## Where Results Come From *(mandatory; owner approves before planning)*
+
+<!--
+  Constitution Principle IV. In plain words: the data, engine or outside service that produces what the person
+  sees. Any new engine, library, service or cloud permission is a question for the owner, not a default.
+-->
+
+- [Source, e.g., "The bundled WCAG JSON gives criterion names; an outside checking engine tests the page: NEEDS OWNER APPROVAL"]
+- **Approved by the owner**: [date, or NEEDS OWNER APPROVAL]
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -114,11 +136,11 @@
 
 - **FR-004**: System MUST accept URLs from [NEEDS CLARIFICATION: public only, or also authenticated pages?]
 
-### Constitution-Derived Requirements *(mandatory: keep the ones that apply, mark others N/A with a reason)*
+### Constitution-Derived Requirements *(keep only the ones this feature touches; delete the rest)*
 
 <!--
-  These restate constitution rules as testable requirements for this feature so that
-  /speckit-analyze and the plan's Constitution Check can trace them.
+  These restate constitution rules as testable requirements for this feature so the plan's Constitution Check can
+  trace them. Don't list or discuss rules the feature doesn't touch; one line naming them as not applicable is enough.
 -->
 
 - **CR-001 (I)**: Every response is usable as plain text: severity and status are spelled out in words, nothing relies on color, emoji, icon or layout alone, and content is organized with headings or labeled fields.
@@ -168,3 +190,13 @@
 - [Assumption about scope boundaries, e.g., "Only publicly reachable pages are audited"]
 - [Assumption about data/environment, e.g., "The bundled WCAG 2.2 data is current"]
 - [Dependency on existing system/service or pending ADR, e.g., "Hosting per ADR-0001"]
+
+## Added by the Author *(mandatory; may be empty)*
+
+<!--
+  Constitution Principle IV. Every requirement, story, limit or behavior above that the owner didn't write or decide
+  is listed here as a suggestion, with one line on why. Nothing here is built until the owner approves it; approved
+  items move up into the spec, struck items are deleted.
+-->
+
+- [Suggestion and why, e.g., "Let people choose the WCAG version: older audits target 2.1. NEEDS OWNER APPROVAL"]

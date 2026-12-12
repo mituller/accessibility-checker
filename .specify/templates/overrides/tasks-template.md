@@ -13,6 +13,10 @@ description: "Task list template for feature implementation"
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
+**Size**: At most 20 tasks (Constitution Principle IV). More means the feature should be split. Only build what the spec and its approved "Added by the author" items call for.
+
+**Test runs**: While working, run the tests for the code a task touches; run the full suite once before each commit. The cross-browser end-to-end suite runs in CI, and locally only when the page itself changed (Principle V).
+
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: Can run in parallel (different files, no dependencies)
@@ -161,7 +165,8 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX [P] Update quickstart.md with the end-to-end demo and run it
 - [ ] TXXX Review IAM policies for least privilege; confirm no secrets or page content in logs
 - [ ] TXXX Confirm all eval scores meet their thresholds (if model output)
-- [ ] TXXX Run the full CI sequence locally, including `cdk synth`
+- [ ] TXXX Run the full CI sequence locally once, including `cdk synth`
+- [ ] TXXX If the container image, its entrypoint or the browser's flags changed: smoke-test on a temporary Lambda function, then delete it
 - [ ] TXXX Code cleanup and refactoring
 
 ---
