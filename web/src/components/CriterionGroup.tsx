@@ -1,7 +1,9 @@
 // One failed or needs-review criterion (contracts/ui-states.md `results`): an h4 with its number, name and level,
 // the outcome in words, the Understanding link, and its findings.
 import type { CriterionOutcome, CriterionResult } from "@/scan/types";
+import { cn } from "@/lib/utils";
 import { FindingItem, MoreNote } from "./FindingItem";
+import { isColored, OUTCOME_STYLES, OutcomeBadge } from "./OutcomeBadge";
 
 export const OUTCOME_WORDS: Record<CriterionOutcome, string> = {
   failed: "failed",
@@ -18,12 +20,22 @@ export function criterionTitle(criterion: CriterionResult): string {
 
 export function CriterionGroup({ criterion }: { criterion: CriterionResult }) {
   return (
-    <section aria-labelledby={`criterion-${criterion.number}`} className="space-y-3">
+    <section
+      aria-labelledby={`criterion-${criterion.number}`}
+      className={cn(
+        "space-y-3 rounded-md border border-border p-4",
+        isColored(criterion.outcome) && ["border-s-4", OUTCOME_STYLES[criterion.outcome].edge],
+      )}
+    >
       <h4 id={`criterion-${criterion.number}`} className="text-lg font-semibold">
         {criterionTitle(criterion)}
       </h4>
-      <p>
-        Outcome: {OUTCOME_WORDS[criterion.outcome]}.{" "}
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        {isColored(criterion.outcome) ? (
+          <OutcomeBadge outcome={criterion.outcome}>Outcome: {OUTCOME_WORDS[criterion.outcome]}.</OutcomeBadge>
+        ) : (
+          <span>Outcome: {OUTCOME_WORDS[criterion.outcome]}.</span>
+        )}
         <a href={criterion.understanding_url}>Understanding {criterion.number}</a>
       </p>
       <ul className="space-y-3">

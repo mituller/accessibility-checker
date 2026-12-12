@@ -4,6 +4,7 @@ import { NO_FAILURES_SENTENCE } from "@/scan/announce";
 import type { CriterionOutcome, ScanResponse } from "@/scan/types";
 import { BestPracticeGroup } from "./BestPracticeGroup";
 import { CriterionGroup, CriterionLinks } from "./CriterionGroup";
+import { type ColoredOutcome, OutcomeIcon, OUTCOME_STYLES } from "./OutcomeBadge";
 import { StatusMessage } from "./StatusMessage";
 
 export const RESULTS_HEADING_ID = "results-heading";
@@ -28,10 +29,21 @@ export function timeWords(iso: string): string {
   return `${date.toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" })} UTC`;
 }
 
-function Section({ id, heading, children }: { id: string; heading: string; children: React.ReactNode }) {
+function Section({
+  id,
+  heading,
+  outcome,
+  children,
+}: {
+  id: string;
+  heading: string;
+  outcome?: ColoredOutcome;
+  children: React.ReactNode;
+}) {
   return (
     <section aria-labelledby={id} className="space-y-4">
-      <h3 id={id} className="text-xl font-semibold">
+      <h3 id={id} className="flex items-center gap-2 text-xl font-semibold">
+        {outcome !== undefined && <OutcomeIcon outcome={outcome} />}
         {heading}
       </h3>
       {children}
@@ -69,7 +81,15 @@ export function ResultsView({ response }: { response: ScanResponse }) {
           {targetWords(response)}. Scanned <time dateTime={response.scanned_at}>{timeWords(response.scanned_at)}</time>
           .
         </p>
-        {noFailures && <p className="text-lg font-semibold">{NO_FAILURES_SENTENCE}</p>}
+        {noFailures && (
+          <p
+            data-outcome="no_automated_failures"
+            className={`flex items-start gap-2 rounded-md border-2 p-3 text-lg font-semibold ${OUTCOME_STYLES.no_automated_failures.badge}`}
+          >
+            <OutcomeIcon outcome="no_automated_failures" />
+            {NO_FAILURES_SENTENCE}
+          </p>
+        )}
         {summary !== null && <p className="text-lg">{summary.text}</p>}
         {notes.map((note) => (
           <StatusMessage key={note} kind="warning">
@@ -78,21 +98,25 @@ export function ResultsView({ response }: { response: ScanResponse }) {
         ))}
       </div>
       {failed.length > 0 && (
-        <Section id="section-failed" heading={SECTION_HEADINGS.failed}>
+        <Section id="section-failed" heading={SECTION_HEADINGS.failed} outcome="failed">
           {failed.map((criterion) => (
             <CriterionGroup key={criterion.number} criterion={criterion} />
           ))}
         </Section>
       )}
       {review.length > 0 && (
-        <Section id="section-review" heading={SECTION_HEADINGS.needs_review}>
+        <Section id="section-review" heading={SECTION_HEADINGS.needs_review} outcome="needs_review">
           {review.map((criterion) => (
             <CriterionGroup key={criterion.number} criterion={criterion} />
           ))}
         </Section>
       )}
       {clean.length > 0 && (
-        <Section id="section-clean" heading={SECTION_HEADINGS.no_automated_failures}>
+        <Section
+          id="section-clean"
+          heading={SECTION_HEADINGS.no_automated_failures}
+          outcome="no_automated_failures"
+        >
           <p>The automated checks found nothing here. A person still needs to check these criteria.</p>
           <CriterionLinks criteria={clean} />
         </Section>
