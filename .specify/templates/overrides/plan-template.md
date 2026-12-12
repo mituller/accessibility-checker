@@ -53,9 +53,9 @@
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
 <!--
-  ACTION REQUIRED: For every row, state how this plan satisfies the principle, or "N/A" with a
-  one-line reason. Any "Exception" MUST be justified in Complexity Tracking below.
-  Status values: Pass | N/A | Exception
+  ACTION REQUIRED: Fill in only the rows for principles this feature touches. Delete the other rows and name
+  them once on the "Not applicable" line below. Any "Exception" MUST be justified in Complexity Tracking.
+  Status values: Pass | Exception
 -->
 
 | # | Principle | How this plan complies | Status |
@@ -63,13 +63,17 @@
 | I | Accessible by Default: shipped docs, demo pages and errors meet WCAG 2.2 AA; tool responses work as plain text, with severity/status in words and headings or labeled fields | [...] | [ ] |
 | II | Source Fidelity and Attribution: W3C text unchanged; WCAG version and source URL in every response; project guidance in separate labeled fields; data manifest with hash | [...] | [ ] |
 | III | Honest Results: each finding labeled automated / partially automated / requires human review; no conformance claims; untested criteria listed; filtering by version and level; obsolete criteria reported as obsolete | [...] | [ ] |
-| IV | Spec-Driven, Small Features: clarify and analyze not skipped; feature ships and demos on its own; significant decisions recorded as ADRs in `docs/adr/` | [...] | [ ] |
+| IV | Spec-Driven, Right-Sized Features: builds only what the owner asked for (author additions approved); what the person sees and where results come from approved in plain words; new engines, libraries, services and permissions approved by the owner; spec about a page, at most 20 tasks; significant decisions recorded as ADRs | [...] | [ ] |
 | V | Tested and Measured (NON-NEGOTIABLE): contract tests per tool (input, output, errors) with in-memory MCP client in CI; data-layer tests; model output scored against a versioned eval set with a threshold; tests written with or before code | [...] | [ ] |
 | VI | Secure and Least Privilege: read-only tools; URL fetches block private/loopback/link-local/metadata addresses, re-check after redirects, enforce timeouts and size limits; least-privilege IAM (wildcards need an ADR); secrets in a managed store; audited content not stored | [...] | [ ] |
 | VII | Cost-Aware and Observable: monthly budget alarm; scales to (near) zero when idle; JSON logs with request ID and tool name and no secrets or page content; latency and error metrics per tool | [...] | [ ] |
 | VIII | Simplicity and Portability: simplest design that meets the spec; framework code in a thin server layer; domain logic is plain Python with no MCP imports; lockfile-pinned dependencies | [...] | [ ] |
 | TC | Technology Constraints: Python 3.12+/uv, FastMCP 4.x `<5.0`, axe-core via Playwright, bundled WCAG data, AWS CDK (Python) | [...] | [ ] |
-| WF | Development Workflow: branch name matches spec dir; CI order lint → type check → unit/contract tests → evals → `cdk synth`; done = acceptance criteria pass + docs meet Principle I + demo works end to end | [...] | [ ] |
+| WF | Development Workflow: branch name matches spec dir; CI order lint → type check → unit/contract tests → evals → `cdk synth`; image, entrypoint or browser-flag changes smoke-tested on a temporary Lambda function before merge; done = acceptance criteria pass + docs meet Principle I + demo works end to end | [...] | [ ] |
+
+**Not applicable**: [Principles this feature doesn't touch, one line, e.g., "V evals (no model output), VI URL fetching"]
+
+**New dependencies approved by the owner**: [Each new engine, library, service or cloud permission, with the date the owner approved it, or "None"]
 
 **ADRs required by this plan**: [List new or updated ADRs in `docs/adr/`, or "None"]
 

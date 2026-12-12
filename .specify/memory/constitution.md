@@ -30,13 +30,18 @@ An MCP server that helps people and AI agents find, understand and fix accessibi
 
 **Rationale:** Automated tools catch only part of WCAG. Overstating results causes real harm to the people accessibility work is meant to serve.
 
-### IV. Spec-Driven, Small Features
+### IV. Spec-Driven, Right-Sized Features
 
-- Work MUST follow the Spec Kit flow: specify → clarify → plan → tasks → analyze → implement. `clarify` and `analyze` MUST NOT be skipped.
-- Each feature MUST be small enough to ship and demo on its own. Whole-system specs are not allowed.
-- Significant technical decisions (framework, hosting, data storage, auth) MUST be recorded as Architecture Decision Records in `docs/adr/`.
+- **Build what the owner asked for.** A spec MUST contain only what the owner wrote or decided. Anything else the author thinks is needed MUST be listed in the spec's "Added by the author" section, and is not built until the owner approves it.
+- **Decide the visible things first, in plain words.** Before planning, the spec MUST say what the person will see, including how errors, warnings and success look, and where the results come from (data, engine or outside service). The owner MUST approve both in plain words; for a feature with a page, the approval is of a mock-up or screenshot with sample data.
+- **No new dependencies by default.** A new engine, library, service or cloud permission MUST be put to the owner as a plain-language question and approved before planning continues. An ADR records the decision; it does not replace the owner's approval.
+- **Size the process to the change.**
+  - *Small change*: a fix, or a change to wording, style or layout that adds no tool, service, dependency or permission. No Spec Kit: a direct change, a short pull request description, and tests for what changed.
+  - *Feature*: everything else. Spec Kit flow: specify → plan → tasks → implement. Run `clarify` only when the spec leaves decisions open, and `analyze` when the feature has more than 15 tasks.
+- **Keep the documents short.** A spec SHOULD fit on one page. A feature SHOULD have no more than 20 tasks; more means it should be split. Each feature MUST be small enough to ship and demo on its own.
+- Significant technical decisions (framework, hosting, data storage, auth, checking engine) MUST be recorded as Architecture Decision Records in `docs/adr/`.
 
-**Rationale:** Small, explicit steps keep AI-assisted work reviewable and make the reasoning visible to others.
+**Rationale:** Feature 004 grew from one sentence to 21 requirements and about 1,450 lines of documents, mostly additions the owner never asked for. Two decisions the owner cared about, the checking engine and the colors of results, were never put to them plainly. Right-sized steps keep AI-assisted work reviewable and keep the owner in charge of what gets built.
 
 ### V. Tested and Measured (NON-NEGOTIABLE)
 
@@ -44,6 +49,7 @@ An MCP server that helps people and AI agents find, understand and fix accessibi
 - The WCAG data layer MUST have tests that check counts, the hierarchy and the criterion-to-axe-tag mapping against the bundled data.
 - Any output produced by an LLM or a trained model MUST be scored against a versioned evaluation set, with a recorded pass threshold. A change that drops the score below the threshold MUST NOT merge.
 - Tests for a task MUST be written before or alongside the code, never after the feature is declared done.
+- Test runs scale with the change: while working, run the tests for the code touched; run the full suite once before each commit. The cross-browser end-to-end suite runs in CI, and locally only when the page itself changed.
 
 **Rationale:** Tool consumers are AI agents that cannot see our intent, only our behavior. Tests and evaluations are the contract.
 
@@ -87,7 +93,8 @@ An MCP server that helps people and AI agents find, understand and fix accessibi
 ## Development Workflow
 
 - One branch per feature spec. Branch and spec directory names match.
-- Every plan MUST include a Constitution Check that lists each principle and how the plan satisfies it, or why an exception is justified.
+- Every feature plan MUST include a Constitution Check covering the principles the feature touches, and how the plan satisfies each, or why an exception is justified. Principles it doesn't touch are named once as not applicable, not discussed.
+- A change to the container image, its entrypoint or the browser's launch flags MUST be smoke-tested on the deploy target (a temporary Lambda function, deleted afterwards) before merging. Docker allows calls that Lambda refuses; two deploys of feature 004 failed this way.
 - CI MUST run, in order: lint → type check → unit and contract tests → evaluations (when the feature includes model output) → `cdk synth`. The web frontend's lint, type check and tests run in the same order, beside the Python ones, and deploys wait for both.
 - A feature is done when its acceptance criteria pass, its documentation meets Principle I, and its demo works end to end.
 
@@ -96,6 +103,6 @@ An MCP server that helps people and AI agents find, understand and fix accessibi
 - This constitution overrides other project conventions. Where a spec or plan conflicts with it, the constitution wins until it is amended.
 - Amendments are made by pull request that updates this file, the Sync Impact Report, and any affected templates.
 - Versioning follows semantic versioning: MAJOR for removing or redefining a principle, MINOR for adding a principle or section, PATCH for clarifications.
-- `/speckit.analyze` findings that conflict with this constitution MUST be resolved before implementation.
+- When `/speckit.analyze` runs, its findings that conflict with this constitution MUST be resolved before implementation.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-11
+**Version**: 2.0.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-11
