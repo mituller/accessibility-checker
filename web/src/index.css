@@ -2,11 +2,29 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Theme tokens. Light and dark follow the visitor's system setting (prefers-color-scheme).
- * Every text color meets 4.5:1 and every border, icon and focus color meets 3:1 against the
- * background it sits on, in both schemes. src/theme.test.ts checks these pairs.
+ * Theme tokens, matching tuller.dev (slate grays, brand blue, navy in dark). Light or dark is a class on <html>,
+ * set before first paint by the script in index.html: the visitor's choice from the toggle, else the system
+ * setting. Every text color meets 4.5:1 and every control border, icon and focus color meets 3:1 against the
+ * background it sits on, in both themes. `--border` is decorative (dividers, cards), as on tuller.dev; form
+ * controls use the darker `--input`. src/theme.test.ts checks these pairs.
  */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Inter, as on tuller.dev, bundled into the page (no request to a font service). Latin only. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
 
 @theme inline {
   --radius-sm: calc(var(--radius) * 0.6);
@@ -30,6 +48,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-link: var(--link);
+  --color-brand: var(--brand);
+  --color-logo-ink: var(--logo-ink);
   --color-error: var(--error);
   --color-error-bg: var(--error-bg);
   --color-error-border: var(--error-border);
@@ -42,25 +62,27 @@
 }
 
 :root {
-  color-scheme: light dark;
-  --radius: 0.5rem;
+  color-scheme: light;
+  --radius: 0.75rem;
   --background: #ffffff;
-  --foreground: #1a1a1a;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #1a1a1a;
-  --primary: #1a1a1a;
+  --card-foreground: #0f172a;
+  --primary: #0f172a;
   --primary-foreground: #ffffff;
-  --secondary: #f2f2f2;
-  --secondary-foreground: #1a1a1a;
-  --muted: #f2f2f2;
-  --muted-foreground: #525252;
-  --accent: #ebebeb;
-  --accent-foreground: #1a1a1a;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
   --destructive: #b91c1c;
-  --border: #757575;
-  --input: #6b6b6b;
-  --ring: #1d4ed8;
-  --link: #1d4ed8;
+  --border: #e2e8f0;
+  --input: #64748b;
+  --ring: #3d63d6;
+  --brand: #3d63d6;
+  --logo-ink: #1f2329;
+  --link: #3d63d6;
   --error: #991b1b;
   --error-bg: #fef2f2;
   --error-border: #b91c1c;
@@ -72,35 +94,36 @@
   --success-border: #15803d;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #121212;
-    --foreground: #f5f5f5;
-    --card: #121212;
-    --card-foreground: #f5f5f5;
-    --primary: #f5f5f5;
-    --primary-foreground: #121212;
-    --secondary: #262626;
-    --secondary-foreground: #f5f5f5;
-    --muted: #262626;
-    --muted-foreground: #b3b3b3;
-    --accent: #2e2e2e;
-    --accent-foreground: #f5f5f5;
-    --destructive: #f87171;
-    --border: #8c8c8c;
-    --input: #9a9a9a;
-    --ring: #93c5fd;
-    --link: #93c5fd;
-    --error: #fecaca;
-    --error-bg: #2a1414;
-    --error-border: #f87171;
-    --warning: #fde68a;
-    --warning-bg: #2a2210;
-    --warning-border: #f59e0b;
-    --success: #bbf7d0;
-    --success-bg: #0f2418;
-    --success-border: #4ade80;
-  }
+.dark {
+  color-scheme: dark;
+  --background: #0b1120;
+  --foreground: #f1f5f9;
+  --card: #111c33;
+  --card-foreground: #f1f5f9;
+  --primary: #f1f5f9;
+  --primary-foreground: #0f172a;
+  --secondary: #1e293b;
+  --secondary-foreground: #f1f5f9;
+  --muted: #1e293b;
+  --muted-foreground: #a5b0c2;
+  --accent: #1e293b;
+  --accent-foreground: #f1f5f9;
+  --destructive: #f87171;
+  --border: #24314a;
+  --input: #7c8aa5;
+  --ring: #8aa6f5;
+  --brand: #8aa6f5;
+  --logo-ink: #e5e7eb;
+  --link: #8aa6f5;
+  --error: #fecaca;
+  --error-bg: #2a1414;
+  --error-border: #f87171;
+  --warning: #fde68a;
+  --warning-bg: #2a2210;
+  --warning-border: #f59e0b;
+  --success: #bbf7d0;
+  --success-bg: #0f2418;
+  --success-border: #4ade80;
 }
 
 @layer base {

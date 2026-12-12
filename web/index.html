@@ -7,6 +7,17 @@
     <!-- No favicon request: the page is one file, and only / and /mcp are served (feature 004 contracts/page-http.md). -->
     <link rel="icon" href="data:," />
     <title>WCAG scanner</title>
+    <!-- Light or dark before first paint, so the page never flashes the wrong theme: the visitor's choice from the
+         toggle (src/theme.ts), else the system setting. The server allows this inline script by its hash. -->
+    <script>
+      (function () {
+        try {
+          var choice = localStorage.getItem("theme");
+          var dark = choice ? choice === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", dark);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

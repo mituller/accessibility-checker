@@ -16,8 +16,8 @@ function tokens(block: string): Record<string, string> {
   return out;
 }
 
-const light = tokens(css.slice(css.indexOf(":root {"), css.indexOf("@media (prefers-color-scheme: dark) {")));
-const dark = { ...light, ...tokens(css.slice(css.indexOf("@media (prefers-color-scheme: dark) {"))) };
+const light = tokens(css.slice(css.indexOf(":root {"), css.indexOf(".dark {")));
+const dark = { ...light, ...tokens(css.slice(css.indexOf(".dark {"), css.indexOf("@layer base {"))) };
 
 function luminance(hex: string): number {
   const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -43,12 +43,14 @@ const TEXT_PAIRS: [string, string][] = [
   ["success", "success-bg"],
   ["link", "error-bg"],
   ["link", "warning-bg"],
+  ["link", "muted"],
 ];
 
 const NON_TEXT_PAIRS: [string, string][] = [
   ["ring", "background"],
   ["input", "background"],
-  ["border", "background"],
+  ["brand", "background"],
+  ["logo-ink", "background"],
   ["error-border", "error-bg"],
   ["warning-border", "warning-bg"],
   ["success-border", "success-bg"],
