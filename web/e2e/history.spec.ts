@@ -13,7 +13,7 @@ test("an address opens its scan, with its target", async ({ page }) => {
   await expect(page.getByRole("textbox", { name: FIELD_NAME })).toHaveValue("https://shop.example/images/");
   await expect(page.getByRole("combobox", { name: "WCAG version" })).toHaveValue("2.1");
   await expect(page.getByRole("combobox", { name: "Level" })).toHaveValue("A");
-  await expect(page).toHaveTitle("Scan of shop.example – WCAG scanner");
+  await expect(page).toHaveTitle("Scan of shop.example – a11y audit");
   expect(mcp.count()).toBe(1);
   expect(requests[0]).toMatchObject({
     params: { name: "scan_page", arguments: { url: "https://shop.example/images/", wcag_version: "2.1", level: "A" } },
@@ -32,12 +32,12 @@ test("back and forward rescan, and the title follows", async ({ page }) => {
   const mcp = await mockMcp(page, { fixture: "results" }, { fixture: "no-failures" }, { fixture: "results" },
     { fixture: "no-failures" });
   await page.goto("/");
-  await expect(page).toHaveTitle("WCAG scanner");
+  await expect(page).toHaveTitle("a11y audit");
   await scan(page, "first.example");
   await expect(page.getByRole("heading", { level: 3, name: "Failures", exact: true })).toBeVisible();
   await scan(page, "second.example");
   await expect(page.getByText("No automated failures found. This doesn't mean the page meets WCAG.")).toBeVisible();
-  await expect(page).toHaveTitle("Scan of second.example – WCAG scanner");
+  await expect(page).toHaveTitle("Scan of second.example – a11y audit");
   await expect(page).toHaveURL(/\?url=second\.example&version=2\.2&level=AA$/);
 
   await page.goBack();
@@ -47,7 +47,7 @@ test("back and forward rescan, and the title follows", async ({ page }) => {
   expect(mcp.count()).toBe(3);
 
   await page.goBack();
-  await expect(page).toHaveTitle("WCAG scanner");
+  await expect(page).toHaveTitle("a11y audit");
   await expect(page.getByRole("textbox", { name: FIELD_NAME })).toHaveValue("");
 
   await page.goForward();

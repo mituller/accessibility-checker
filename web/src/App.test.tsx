@@ -51,7 +51,7 @@ describe("idle page", () => {
     expect(aiSection).toHaveTextContent(EXAMPLE_PROMPT);
     expect(screen.getByRole("link", { name: "Scan from an AI tool" })).toHaveAttribute("href", "#use-from-ai-tool");
     expect(liveRegion()).toHaveTextContent("");
-    expect(document.title).toBe("WCAG scanner");
+    expect(document.title).toBe("a11y audit");
     await expectNoAxeViolations(container);
   });
 });
@@ -86,7 +86,7 @@ describe("scanning and results", () => {
     });
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Scan" }));
     expect(window.location.search).toBe("?url=shop.example%2Flang-and-ids%2Findex.html&version=2.2&level=AA");
-    expect(document.title).toBe("Scan of shop.example – WCAG scanner");
+    expect(document.title).toBe("Scan of shop.example – a11y audit");
     await expectNoAxeViolations(container);
   });
 

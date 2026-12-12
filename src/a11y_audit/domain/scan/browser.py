@@ -21,7 +21,7 @@ from a11y_audit.domain.scan.limits import LIMITS, ScanLimits
 from a11y_audit.domain.scan.messages import ScanErrorReason
 from a11y_audit.domain.scan.proxy import EgressProxy, ProxyStats, Refusal
 
-USER_AGENT_SUFFIX = "a11y-audit-scanner (+https://github.com/mituller/accessibility-checker)"
+USER_AGENT_SUFFIX = "a11y-audit-scanner (+https://github.com/mituller/a11y-audit)"
 MAX_TITLE_CHARS = 200
 HTML_TYPES = ("text/html", "application/xhtml+xml")
 

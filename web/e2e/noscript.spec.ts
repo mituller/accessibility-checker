@@ -10,5 +10,5 @@ test("the noscript message and links show", async ({ page }) => {
   await expect(message).toBeVisible();
   await expect(message).toContainText("This page needs JavaScript.");
   await expect(message.locator('a[href="/mcp"]')).toBeVisible();
-  await expect(message.locator('a[href^="https://github.com/mituller/accessibility-checker"]')).toBeVisible();
+  await expect(message.locator('a[href^="https://github.com/mituller/a11y-audit"]')).toBeVisible();
 });

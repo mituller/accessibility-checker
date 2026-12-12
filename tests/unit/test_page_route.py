@@ -18,7 +18,7 @@ from http_server import call_tool_request, post, running_server
 SCRIPT = 'console.log("scanner page");'
 STYLE = "body { color: #1a1a1a; }"
 PAGE = (
-    '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WCAG scanner</title>'
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>a11y audit</title>'
     f"<style>{STYLE}</style></head><body><h1>Look up a WCAG success criterion</h1>"
     f'<script type="module" crossorigin>{SCRIPT}</script></body></html>'
 )
