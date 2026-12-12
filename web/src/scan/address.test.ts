@@ -47,7 +47,7 @@ describe("titles", () => {
   it("names the host", () => {
     expect(titleFor(initialState)).toBe(SITE);
     const state = { ...initialState, request: { url: "https://www.example.com/a/b", target: initialState.request?.target ?? { wcag_version: "2.2", level: "AA" } } } as const;
-    expect(titleFor(state)).toBe("Scan of www.example.com – WCAG scanner");
+    expect(titleFor(state)).toBe("Scan of www.example.com – a11y audit");
     expect(hostOf("example.org/x")).toBe("example.org");
     expect(hostOf("not a url")).toBe("not a url");
   });

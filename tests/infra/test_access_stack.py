@@ -59,7 +59,7 @@ def test_i14_github_trust(access: Template) -> None:
     assert trust["Condition"] == {
         "StringEquals": {
             f"{OIDC}:aud": "sts.amazonaws.com",
-            f"{OIDC}:sub": "repo:mituller@203721/accessibility-checker@1490325794:environment:production",
+            f"{OIDC}:sub": "repo:mituller@203721/a11y-audit@1490325794:environment:production",
         }
     }
     assert provider["Properties"]["Url"] == f"https://{OIDC}"

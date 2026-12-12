@@ -1,5 +1,5 @@
 // Footer links: the README, WCAG 2.2, and how to run the same scan from an AI tool (FR-015, US4).
-export const README_URL = "https://github.com/mituller/accessibility-checker#readme";
+export const README_URL = "https://github.com/mituller/a11y-audit#readme";
 export const WCAG22_URL = "https://www.w3.org/TR/WCAG22/";
 export const EXAMPLE_PROMPT =
   "Use a11y-audit to scan https://example.com for WCAG 2.2 AA failures, then explain how to fix each one.";

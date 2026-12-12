@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 import type { ScanState } from "./state";
 import { DEFAULT_TARGET, type ScanLevel, type ScanRequest, type WcagVersion } from "./types";
 
-export const SITE = "WCAG scanner";
+export const SITE = "a11y audit";
 const VERSIONS: readonly WcagVersion[] = ["2.0", "2.1", "2.2"];
 const LEVELS: readonly ScanLevel[] = ["A", "AA"];
 export const INVALID_VERSION = "The WCAG version in the address isn't one this scanner checks. Choose 2.2, 2.1 or 2.0.";

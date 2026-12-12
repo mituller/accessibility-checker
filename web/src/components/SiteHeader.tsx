@@ -4,7 +4,7 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/theme";
 
 export const SITE_URL = "https://tuller.dev/";
-export const APP_NAME = "WCAG scanner";
+export const APP_NAME = "a11y audit";
 
 function Logo() {
   return (
